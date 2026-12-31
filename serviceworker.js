@@ -1,12 +1,21 @@
-const CACHE_NAME = "horizon-app-v0.16";
+const CACHE_NAME = "horizon-app-v0.18";
 
+/*
+    Every path is relative to this file, so a page in a folder needs its
+    folder name: "./manageJobs/manageJobs.html".
+*/
 const APP_SHELL = [
     "./",
     "./index.html",
     "./manifest.json",
     "./pwa.js",
     "./supabase.js",
-    "./data.js",
+    "./auth.js",
+    "./vendor/supabase-js-2.121.0.js",
+
+    // Login
+    "./login/login.js",
+    "./login/style.css",
 
     // Main
     "./main/main.html",
@@ -20,9 +29,9 @@ const APP_SHELL = [
     "./customers/customer-details.html",
     "./customers/customer-details.css",
     "./customers/customer-details.js",
-    "./customer/customer-form.css",
-    "./customer/customer-form.js",
-    "./customer/customer-form.html",
+    "./customers/customer-form.html",
+    "./customers/customer-form.css",
+    "./customers/customer-form.js",
 
     // Machines
     "./machines/machines.html",
@@ -31,9 +40,9 @@ const APP_SHELL = [
     "./machines/machine-details.html",
     "./machines/machine-details.css",
     "./machines/machine-details.js",
-    "./machines/machine-form.js",
-    "./machines/machine-form.css",
     "./machines/machine-form.html",
+    "./machines/machine-form.css",
+    "./machines/machine-form.js",
 
     // Parts
     "./parts/parts.html",
@@ -47,57 +56,64 @@ const APP_SHELL = [
     "./parts/part-form.js",
 
     // Available Jobs
-    "./availableJobs.html",
-    "./availableJobs.css",
-    "./availableJobs.js",
+    "./availableJobs/availableJobs.html",
+    "./availableJobs/availableJobs.css",
+    "./availableJobs/availableJobs.js",
 
-    //Manage Jobs
-    "./manageJobs.html",
-    "./manageJobs.css",
-    "./manageJobs.js",
-    "./manageJobs-form.html",
-    "./manageJobs-form.css",
-    "./manageJobs-form.js",
-    "./manageJobs-details.js",
-    "./manageJobs-details.html",
-    "./manageJobs-details.css",
+    // Manage Jobs
+    "./manageJobs/manageJobs.html",
+    "./manageJobs/manageJobs.css",
+    "./manageJobs/manageJobs.js",
+    "./manageJobs/manageJobs-form.html",
+    "./manageJobs/manageJobs-form.css",
+    "./manageJobs/manageJobs-form.js",
+    "./manageJobs/manageJobs-details.html",
+    "./manageJobs/manageJobs-details.css",
+    "./manageJobs/manageJobs-details.js",
 
-    //Main Pages
-    "./style.css",
-    "./main/main.css",
-    "./main/main.html",
-    "./main/main.js",
+    // VSD
+    "./vsd/vsd.html",
+    "./vsd/vsd.css",
 
-    //VSD
-    "./vsd.html",
-    "./vsd.css",
-
-    // Login
-    "./login/login.js",
-    "./login/style.css",
-
-    // App icons
-    "./icon-192.png",
-    "./icon-512.png",
-    "./anvil.png",
-    "./arrow_up_right.png",
-    "./bell.png",
-    "./boxes.png",
-    "./briefcase.png",
-    "./chevron_right.png",
-    "./clipboard.png",
-    "./left-arrow.png",
-    "./location_icon.png",
-    "./motorbike.png",
-    "./phone_icon.png",
-    "./users.png",
-    "./wrench.png"
+    // Icons
+    "./icons/icon-192.png",
+    "./icons/icon-512.png",
+    "./icons/anvil.png",
+    "./icons/arrow_up_right.png",
+    "./icons/bell.png",
+    "./icons/boxes.png",
+    "./icons/briefcase.png",
+    "./icons/chevron_right.png",
+    "./icons/clipboard.png",
+    "./icons/left-arrow.png",
+    "./icons/location_icon.png",
+    "./icons/motorbike.png",
+    "./icons/phone_icon.png",
+    "./icons/users.png",
+    "./icons/wrench.png"
 ];
 
 
 // ==========================================
 // INSTALL
 // ==========================================
+
+/*
+    A wrong path in APP_SHELL is reported in the console and skipped, so one
+    typo can't stop the whole app from working offline. A lost connection
+    still fails the install, and the browser tries again later.
+*/
+async function saveFile(cache, path) {
+
+    const response = await fetch(path, { cache: "reload" });
+
+    if (!response.ok) {
+        console.error("Not saved for offline use:", path, response.status);
+        return;
+    }
+
+    await cache.put(path, response);
+}
 
 self.addEventListener("install", event => {
 
@@ -108,7 +124,9 @@ self.addEventListener("install", event => {
         caches.open(CACHE_NAME)
             .then(cache => {
 
-                return cache.addAll(APP_SHELL);
+                return Promise.all(
+                    APP_SHELL.map(path => saveFile(cache, path))
+                );
 
             })
 
@@ -186,143 +204,72 @@ self.addEventListener("activate", event => {
 self.addEventListener("fetch", event => {
 
     const request = event.request;
+    const url = new URL(request.url);
 
-    // Only handle GET requests
-    if (request.method !== "GET") {
+    /*
+        Only handle this app's own files.
+
+        Supabase is on another domain, so customer, machine, part and job
+        data is never cached here.
+    */
+
+    if (request.method !== "GET" || url.origin !== self.location.origin) {
         return;
     }
 
-
     /*
-        NEVER CACHE SUPABASE
-
-        Customer, machine, part and job data
-        should come from Supabase.
+        The page address without "?id=5", so every customer or job uses the
+        same saved page.
     */
 
-    if (
-        request.url.includes(".supabase.co") ||
-        request.url.includes("supabase.co")
-    ) {
+    const cacheKey = url.origin + url.pathname;
 
-        return;
+    const fromNetwork = fetch(request).then(async response => {
 
-    }
+        if (response.status === 200 && !response.redirected) {
 
+            const copy = response.clone();
+            const cache = await caches.open(CACHE_NAME);
 
-    /*
-        NAVIGATION REQUESTS
+            await cache.put(cacheKey, copy);
 
-        Network first.
+        }
 
-        This is important because it allows the
-        installed PWA to receive new HTML when
-        online.
+        return response;
 
-        If the network isn't available, use the
-        cached version.
-    */
+    });
+
+    // Let the saved copy finish updating after the page has its answer
+
+    event.waitUntil(fromNetwork.catch(() => { }));
+
+    const fromCache = caches.open(CACHE_NAME)
+        .then(cache => cache.match(cacheKey));
+
+    // Pages: network first. Without an answer in 4 seconds, the saved copy.
 
     if (request.mode === "navigate") {
 
+        const slowNetwork = new Promise(resolve => {
+            setTimeout(() => resolve(fromCache), 4000);
+        });
+
         event.respondWith(
 
-            fetch(request)
-
-                .then(response => {
-
-                    if (response.ok) {
-
-                        const responseClone =
-                            response.clone();
-
-                        caches.open(CACHE_NAME)
-                            .then(cache => {
-
-                                cache.put(
-                                    request,
-                                    responseClone
-                                );
-
-                            });
-
-                    }
-
-                    return response;
-
-                })
-
-                .catch(() => {
-
-                    return caches.match(request)
-                        .then(cachedResponse => {
-
-                            if (cachedResponse) {
-                                return cachedResponse;
-                            }
-
-                            return caches.match(
-                                "./index.html"
-                            );
-
-                        });
-
-                })
+            Promise.race([fromNetwork, slowNetwork])
+                .catch(() => fromCache)
+                .then(response => response || fromNetwork)
 
         );
 
         return;
     }
 
-
-    /*
-        STATIC FILES
-
-        Cache first.
-
-        If the file isn't cached, fetch it
-        from the network and save it.
-    */
+    // Other files: saved copy first, refreshed in the background
 
     event.respondWith(
 
-        caches.match(request)
-
-            .then(cachedResponse => {
-
-                if (cachedResponse) {
-
-                    return cachedResponse;
-
-                }
-
-
-                return fetch(request)
-
-                    .then(response => {
-
-                        if (response.ok) {
-
-                            const responseClone =
-                                response.clone();
-
-                            caches.open(CACHE_NAME)
-                                .then(cache => {
-
-                                    cache.put(
-                                        request,
-                                        responseClone
-                                    );
-
-                                });
-
-                        }
-
-                        return response;
-
-                    });
-
-            })
+        fromCache.then(cachedResponse => cachedResponse || fromNetwork)
 
     );
 
