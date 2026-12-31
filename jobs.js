@@ -67,6 +67,24 @@ function jobDateTime(job) {
     return `${date} · ${time}`;
 }
 
+function finishedDateTime(job) {
+
+    const finished = new Date(job.finished_at);
+
+    const date = finished.toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric"
+    });
+
+    const time = finished.toLocaleTimeString("en-GB", {
+        hour: "2-digit",
+        minute: "2-digit"
+    });
+
+    return `${date} · ${time}`;
+}
+
 function makeJobDetails(job) {
 
     const rows = [
@@ -78,6 +96,10 @@ function makeJobDetails(job) {
 
     if (job.name) {
         rows.unshift(["Job", job.name]);
+    }
+
+    if (job.finished_at) {
+        rows.push(["Finished", finishedDateTime(job)]);
     }
 
     return rows.map(([label, value]) => {

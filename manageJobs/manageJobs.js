@@ -31,7 +31,18 @@ async function loadJobs() {
 }
 
 function jobsInTab(tab) {
-    return jobs.filter(job => tabStatuses[tab].includes(job.status));
+
+    const tabJobs = jobs.filter(job => tabStatuses[tab].includes(job.status));
+
+    // Open jobs stay in the order they are planned, completed ones start with the latest
+    return tab === "complete"
+        ? tabJobs.sort((a, b) => finishedTime(b) - finishedTime(a))
+        : tabJobs;
+}
+
+// A completed job without a finish time goes to the bottom
+function finishedTime(job) {
+    return job.finished_at ? new Date(job.finished_at).getTime() : 0;
 }
 
 // Shows the jobs of the selected tab that match the search box
