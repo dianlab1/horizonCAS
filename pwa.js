@@ -1,30 +1,27 @@
 let refreshing = false;
 
+// The folder that holds pwa.js, so this works at any address
+const appRoot = new URL("./", document.currentScript.src).href;
+
+// Updating reloads the page, so don't ask while someone is filling in a form
+const isFormPage = /(-form|manageJobs-details)\.html$/.test(window.location.pathname);
+
 if ("serviceWorker" in navigator) {
 
     window.addEventListener("load", async () => {
 
         try {
 
-            const basePath =
-                window.location.pathname.split("/").filter(Boolean)[0];
-
-            const serviceWorkerPath =
-                basePath
-                    ? `/${basePath}/serviceworker.js`
-                    : "/serviceworker.js";
-
-            const scope =
-                basePath
-                    ? `/${basePath}/`
-                    : "/";
+            // False on the very first visit, when there is no old version
+            const hadOldVersion =
+                Boolean(navigator.serviceWorker.controller);
 
 
             const registration =
                 await navigator.serviceWorker.register(
-                    serviceWorkerPath,
+                    appRoot + "serviceworker.js",
                     {
-                        scope: scope
+                        scope: appRoot
                     }
                 );
 
@@ -44,7 +41,12 @@ if ("serviceWorker" in navigator) {
 
             function promptForUpdate(worker) {
 
-                if (!worker) {
+                if (!worker || isFormPage) {
+                    return;
+                }
+
+                // "Not now" lasts until the app is opened again
+                if (sessionStorage.getItem("updateDeclined")) {
                     return;
                 }
 
@@ -58,6 +60,10 @@ if ("serviceWorker" in navigator) {
                     worker.postMessage({
                         type: "SKIP_WAITING"
                     });
+
+                } else {
+
+                    sessionStorage.setItem("updateDeclined", "yes");
 
                 }
 
@@ -114,7 +120,7 @@ if ("serviceWorker" in navigator) {
                 "controllerchange",
                 () => {
 
-                    if (refreshing) {
+                    if (refreshing || !hadOldVersion || isFormPage) {
                         return;
                     }
 
@@ -138,3 +144,32 @@ if ("serviceWorker" in navigator) {
     });
 
 }
+
+
+// Tell the user when there is no connection
+const offlineBar = document.createElement("div");
+
+offlineBar.setAttribute("role", "status");
+offlineBar.style.cssText =
+    "position:fixed;left:0;right:0;bottom:0;z-index:1000;" +
+    "background:#7a2e0e;color:#fff;font:600 14px/1.4 sans-serif;text-align:center;";
+
+document.body.appendChild(offlineBar);
+
+function showConnection() {
+
+    const offline = !navigator.onLine;
+
+    offlineBar.style.padding =
+        offline ? "12px 16px calc(12px + env(safe-area-inset-bottom))" : "0";
+
+    offlineBar.textContent = offline
+        ? "You're offline. Jobs, customers, machines and parts need a connection."
+        : "";
+
+}
+
+window.addEventListener("online", showConnection);
+window.addEventListener("offline", showConnection);
+
+showConnection();
