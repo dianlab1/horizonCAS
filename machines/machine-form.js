@@ -1,3 +1,5 @@
+// Creates a machine, or edits one when the address has an id
+
 const customerInput = document.querySelector(".customer-input");
 const makeInput = document.querySelector(".make-input");
 const modelInput = document.querySelector(".model-input");
@@ -5,50 +7,31 @@ const serialInput = document.querySelector(".serial-input");
 const oilInput = document.querySelector(".oil-input");
 const notesInput = document.querySelector(".notes-input");
 const machineNameInput = document.querySelector(".machine-input");
-const saveBtn = document.querySelector(".save");
-const cancelBtn = document.querySelector(".cancel");
 
 const params = new URLSearchParams(window.location.search);
 const machineId = params.get("id");
 
-let customers = [];
-
+const previousPage = machineId
+    ? `machine-details.html?id=${machineId}`
+    : "machines.html";
 
 async function loadCustomers() {
-    const { data, error } = await db
+
+    const { data: customers, error } = await db
         .from("customers")
-        .select("*")
+        .select("id, name")
         .order("name");
 
     if (error) {
         console.error("Error loading customers:", error);
-        return;
+        return false;
     }
 
-    customers = data.map(customer => {
-        return {
-            id: customer.id,
-            name: customer.name
-        };
-    });
+    addOption(customerInput, "", "Select a Customer");
+    customers.forEach(customer => addOption(customerInput, customer.id, customer.name));
 
-    const optionDefault = document.createElement("option");
-    optionDefault.value = "";
-    optionDefault.textContent = "Select a Customer";
-    optionDefault.disabled = true;
-    optionDefault.selected = true;
-    customerInput.appendChild(optionDefault);
-
-    customers.forEach(customer => {
-
-        const option = document.createElement("option");
-        option.value = customer.id;
-        option.textContent = customer.name;
-
-        customerInput.appendChild(option);
-    });
-
-};
+    return true;
+}
 
 async function loadMachine() {
 
@@ -60,94 +43,62 @@ async function loadMachine() {
 
     if (error) {
         console.error("Error loading machine:", error);
-        return;
+        return false;
     }
 
     machineNameInput.value = machine.name;
-    customerInput.value = machine.customer_id;
+    customerInput.value = machine.customer_id || "";
     makeInput.value = machine.make || "";
     modelInput.value = machine.model || "";
     serialInput.value = machine.serial_number || "";
     oilInput.value = machine.oil_amount || "";
     notesInput.value = machine.notes || "";
+
+    return true;
 }
 
-async function initializeForm() {
-
-    await loadCustomers();
+async function loadForm() {
 
     if (machineId) {
-        await loadMachine();
+        setFormTitle("Edit Machine");
     }
+
+    return await loadCustomers() && (!machineId || await loadMachine());
 }
 
-initializeForm();
+async function saveMachine() {
 
-saveBtn.addEventListener("click", async function () {
+    const machineData = {
+        name: machineNameInput.value.trim(),
+        customer_id: customerInput.value,
+        make: makeInput.value.trim(),
+        model: modelInput.value.trim(),
+        serial_number: serialInput.value.trim(),
+        oil_amount: oilInput.value.trim(),
+        notes: notesInput.value.trim()
+    };
 
-    const customer_id = customerInput.value;
-    const name = machineNameInput.value.trim();
-    const make = makeInput.value.trim();
-    const model = modelInput.value.trim();
-    const serial_number = serialInput.value.trim();
-    const oil_amount = oilInput.value.trim();
-    const notes = notesInput.value.trim();
-
-    if (name === "") {
+    if (machineData.name === "") {
         alert("Please enter a machine name.");
         return;
     }
 
-    if (customer_id === "") {
+    if (machineData.customer_id === "") {
         alert("Please select a customer.");
         return;
     }
 
-    const machineData = {
-        name,
-        customer_id,
-        make,
-        model,
-        serial_number,
-        oil_amount,
-        notes
-    };
-
-    let error;
-
-    if (machineId) {
-
-        const result = await db
-            .from("machines")
-            .update(machineData)
-            .eq("id", machineId);
-
-        error = result.error;
-
-    } else {
-
-        const result = await db
-            .from("machines")
-            .insert(machineData);
-
-        error = result.error;
-    }
+    const { error } = machineId
+        ? await db.from("machines").update(machineData).eq("id", machineId)
+        : await db.from("machines").insert(machineData);
 
     if (error) {
-        console.error("Full Error:", error);
+        console.error("Error saving machine:", error);
         alert("Could not save machine.");
         return;
     }
 
-    if (machineId) {
-        window.location.href =
-            `../machines/machine-details.html?id=${machineId}`;
-    } else {
-        window.location.href = "../machines/machines.html";
-    }
-});
+    return previousPage;
+}
 
-cancelBtn.addEventListener("click", function () {
-    window.location.href = "../machines/machines.html";
-});
-
+setUpForm({ load: loadForm, save: saveMachine, cancelTo: previousPage });

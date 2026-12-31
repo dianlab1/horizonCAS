@@ -4,55 +4,66 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="manifest" href="../manifest.json">
     <meta name="theme-color" content="#102b37">
-    <title>Machine Form</title>
-    <link rel="stylesheet" href="machine-form.css">
+    <title>Machine Form · Horizon</title>
+    <link rel="manifest" href="../manifest.json">
+    <link rel="apple-touch-icon" href="../icons/icon-192.png">
+    <link rel="stylesheet" href="../app.css">
 </head>
 
 <body>
-    <div class="machine-form">
+
+    <header class="header">
+        <a class="back-button" href="machines.html" aria-label="Back"><svg class="icon" aria-hidden="true"><use href="../icons/icons.svg#arrow-left"></use></svg></a>
+        <div class="heading">
+            <h1 class="title">New Machine</h1>
+        </div>
+    </header>
+
+    <main class="content form-page">
         <div class="card">
-            <div class="name">
-                <div class="text">Machine: </div>
+            <label class="field">
+                <span class="field-label">Machine</span>
                 <input class="machine-input" placeholder="Enter Machine Name">
-            </div>
-            <div class="customer">
-                <div class="text">Customer: </div>
+            </label>
+            <label class="field">
+                <span class="field-label">Customer</span>
                 <select class="customer-input"></select>
-            </div>
-            <div class="make">
-                <div class="text">Make: </div>
+            </label>
+            <label class="field">
+                <span class="field-label">Make</span>
                 <input class="make-input" placeholder="Enter Compressor Make">
-            </div>
-            <div class="model">
-                <div class="text">Model: </div>
+            </label>
+            <label class="field">
+                <span class="field-label">Model</span>
                 <input class="model-input" placeholder="Enter Compressor Model">
-            </div>
-            <div class="serial-number">
-                <div class="text">SerialNumber: </div>
+            </label>
+            <label class="field">
+                <span class="field-label">Serial Number</span>
                 <input class="serial-input" placeholder="Enter Serial Number">
-            </div>
-            <div class="oil-amount">
-                <div class="text">Oil Amount: </div>
-                <input class="oil-input" placeholder="Enter Amount Oil Needed">
-            </div>
-            <div class="notes">
-                <div class="text">Notes: </div>
+            </label>
+            <label class="field">
+                <span class="field-label">Oil Amount</span>
+                <input class="oil-input" placeholder="Enter Amount of Oil Needed">
+            </label>
+            <label class="field">
+                <span class="field-label">Notes</span>
                 <textarea class="notes-input" placeholder="Additional Notes"></textarea>
-            </div>
+            </label>
         </div>
 
-        <div class="footer">
-            <button class="save">Save</button>
-            <button class="cancel">Cancel</button>
+        <div class="form-actions">
+            <button type="button" class="button button-primary save">Save</button>
+            <button type="button" class="button cancel">Cancel</button>
         </div>
+    </main>
 
-        <script src="../vendor/supabase-js-2.121.0.js"></script>
-        <script src="../supabase.js"></script>
-        <script src="../auth.js"></script>
-        <script src="machine-form.js"></script>
-        <script src="../pwa.js"></script>
+    <script src="../vendor/supabase-js-2.121.0.js"></script>
+    <script src="../supabase.js"></script>
+    <script src="../auth.js"></script>
+    <script src="../ui.js"></script>
+    <script src="machine-form.js"></script>
+    <script src="../pwa.js"></script>
 </body>
 
 </html>

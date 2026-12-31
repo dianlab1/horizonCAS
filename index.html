@@ -4,23 +4,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="manifest" href="./manifest.json">
     <meta name="theme-color" content="#102b37">
-    <title>LoginPage</title>
-    <link rel="stylesheet" href="./login/style.css">
-
+    <title>Sign in · Horizon</title>
     <link rel="manifest" href="./manifest.json">
-
-    <meta name="theme-color" content="#102b37">
-
     <link rel="apple-touch-icon" href="./icons/icon-192.png">
-
     <meta name="apple-mobile-web-app-capable" content="yes">
-
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
-
     <meta name="apple-mobile-web-app-title" content="Horizon">
-
+    <link rel="stylesheet" href="./app.css">
+    <link rel="stylesheet" href="./login/style.css">
 </head>
 
 <body>
@@ -29,83 +21,63 @@
         <div class="brand-panel">
             <div class="brand">
                 <div class="brand-mark">
-                    <img class="wrench" src="./icons/wrench.png" />
+                    <svg class="icon" aria-hidden="true"><use href="./icons/icons.svg#wrench"></use></svg>
                 </div>
                 <div class="brand-name">
                     <div class="name">FieldOps</div>
                     <div class="descriptor">Jobs &amp; inventory</div>
                 </div>
             </div>
-            <div class="greeting">Who’s working today?</div>
+            <h1 class="greeting">Who’s working today?</h1>
             <div class="instruction">
                 Tap your name, then enter your password. You stay signed in on this phone.
             </div>
         </div>
         <div class="employee-picker">
             <button type="button" class="employee2">
-                <div class="avatar2">
-                    <div class="initials">AL</div>
-                </div>
+                <div class="avatar2">AL</div>
                 <div class="identity">
                     <div class="name2">Andre</div>
                     <div class="role">Owner</div>
                 </div>
-                <div class="status">
-                    <div class="label">On shift</div>
-                </div>
-                <img class="chevron-right" src="./icons/chevron_right.png" alt="" />
+                <span class="badge badge-green">On shift</span>
+                <svg class="icon" aria-hidden="true"><use href="./icons/icons.svg#chevron-right"></use></svg>
             </button>
             <button type="button" class="employee2">
-                <div class="avatar2">
-                    <div class="initials">DL</div>
-                </div>
+                <div class="avatar2">DL</div>
                 <div class="identity">
                     <div class="name2">Dian</div>
                     <div class="role">Field Technician</div>
                 </div>
-                <div class="status">
-                    <div class="label">On shift</div>
-                </div>
-                <img class="chevron-right2" src="./icons/chevron_right.png" alt="" />
+                <span class="badge badge-green">On shift</span>
+                <svg class="icon" aria-hidden="true"><use href="./icons/icons.svg#chevron-right"></use></svg>
             </button>
             <button type="button" class="employee2">
-                <div class="avatar2">
-                    <div class="initials">JL</div>
-                </div>
+                <div class="avatar2">JL</div>
                 <div class="identity">
                     <div class="name2">Jaco</div>
                     <div class="role">Field Technician</div>
                 </div>
-                <div class="status">
-                    <div class="label">ON SHIFT</div>
-                </div>
-                <img class="chevron-right3" src="./icons/chevron_right.png" alt="" />
+                <span class="badge badge-green">On shift</span>
+                <svg class="icon" aria-hidden="true"><use href="./icons/icons.svg#chevron-right"></use></svg>
             </button>
             <button type="button" class="employee2">
-                <div class="avatar2">
-                    <div class="initials">CA</div>
-                </div>
+                <div class="avatar2">CA</div>
                 <div class="identity">
                     <div class="name2">Callie</div>
                     <div class="role">Field Technician</div>
                 </div>
-                <div class="status">
-                    <div class="label">On shift</div>
-                </div>
-                <img class="chevron-right4" src="./icons/chevron_right.png" alt="" />
+                <span class="badge badge-green">On shift</span>
+                <svg class="icon" aria-hidden="true"><use href="./icons/icons.svg#chevron-right"></use></svg>
             </button>
             <button type="button" class="employee2">
-                <div class="avatar2">
-                    <div class="initials">WJ</div>
-                </div>
+                <div class="avatar2">WJ</div>
                 <div class="identity">
                     <div class="name2">Wiseman</div>
                     <div class="role">Field Technician</div>
                 </div>
-                <div class="status">
-                    <div class="label">On shift</div>
-                </div>
-                <img class="chevron-right2" src="./icons/chevron_right.png" alt="" />
+                <span class="badge badge-green">On shift</span>
+                <svg class="icon" aria-hidden="true"><use href="./icons/icons.svg#chevron-right"></use></svg>
             </button>
             <div class="help">Can’t see your name? Ask your supervisor.</div>
         </div>

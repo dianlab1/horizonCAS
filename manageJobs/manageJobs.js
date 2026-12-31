@@ -1,221 +1,117 @@
-const addJobBtn = document.querySelector(".addJobBtn");
 const jobResults = document.querySelector(".job-results");
 const searchInput = document.querySelector(".search");
-const backBtn = document.querySelector(".arrow-left");
+const tabs = document.querySelectorAll(".tab");
 
-const technicians = {
-    1: "Andre",
-    2: "Callie",
-    3: "Dian",
-    4: "Jaco",
-    5: "Wiseman"
+const tabStatuses = {
+    open: ["AVAILABLE", "IN_PROGRESS"],
+    running: ["IN_PROGRESS"],
+    complete: ["COMPLETED"]
 };
 
+let jobs = [];
+let selectedTab = "open";
 
-// Create Job button
-addJobBtn.addEventListener("click", function () {
-    window.location.href = "manageJobs-form.html";
-});
-
-//Back button
-backBtn.addEventListener("click", function () {
-    window.location.href = "../main/main.html";
-});
-
-// Load jobs from Supabase
 async function loadJobs() {
 
-    const { data: jobs, error } = await db
+    const loadedJobs = await fetchJobs(["AVAILABLE", "IN_PROGRESS", "COMPLETED"]);
+
+    if (!loadedJobs) {
+        showMessage(jobResults, "Couldn't load the jobs. Check your connection and try again.");
+        return;
+    }
+
+    jobs = loadedJobs;
+
+    const openCount = jobsInTab("open").length;
+    const runningCount = jobsInTab("running").length;
+
+    setSubtitle(`${countLabel(openCount, "open job")} · ${runningCount} in progress`);
+
+    displayJobs();
+}
+
+function jobsInTab(tab) {
+    return jobs.filter(job => tabStatuses[tab].includes(job.status));
+}
+
+// Shows the jobs of the selected tab that match the search box
+function displayJobs() {
+
+    const jobsToDisplay = jobsInTab(selectedTab)
+        .filter(job => jobMatchesSearch(job, searchInput.value));
+
+    if (jobsToDisplay.length === 0) {
+        showMessage(jobResults, "No jobs found.");
+        return;
+    }
+
+    jobResults.replaceChildren(...jobsToDisplay.map(makeJobCard));
+}
+
+function makeJobCard(job) {
+
+    const jobCard = makeElement("div", "card");
+
+    // A completed job is a record, so it can't be opened or deleted here
+    if (job.status === "COMPLETED") {
+
+        const title = makeElement("div", "card-title card-heading", jobTechnicians(job));
+
+        jobCard.append(makeJobHeader(job, title), ...makeJobDetails(job));
+
+        return jobCard;
+    }
+
+    const heading = makeElement("div", "card-heading");
+    const link = makeElement("a", "card-title card-link", jobTechnicians(job));
+    link.href = `manageJobs-form.html?id=${job.id}`;
+    heading.append(link);
+
+    const deleteBtn = makeElement("button", "button button-danger", "Delete");
+    deleteBtn.type = "button";
+    deleteBtn.addEventListener("click", () => deleteJob(job));
+
+    jobCard.append(makeJobHeader(job, heading), ...makeJobDetails(job), deleteBtn);
+
+    return jobCard;
+}
+
+async function deleteJob(job) {
+
+    if (!confirm("Are you sure you want to delete this job?")) {
+        return;
+    }
+
+    const { error } = await db
         .from("jobs")
-        .select(`
-            *,
-            customers(name),
-            machines(name)
-        `)
-        .neq("status", "COMPLETED")
-        .order("job_date")
-        .order("job_time");
+        .delete()
+        .eq("id", job.id);
 
     if (error) {
-        console.error("Error loading jobs:", error);
+        console.error("Error deleting job:", error);
+        alert("Could not delete job.");
         return;
     }
 
-
-    const { data: assignments, error: technicianError } = await db
-        .from("job_technicians")
-        .select("job_id, technician_id");
-
-    if (technicianError) {
-        console.error("Error loading technicians:", technicianError);
-        return;
-    }
-
-
-    jobs.forEach(function (job) {
-
-        const jobAssignments = assignments.filter(function (assignment) {
-            return assignment.job_id === job.id;
-        });
-
-        job.technicians = jobAssignments.map(function (assignment) {
-            return technicians[assignment.technician_id];
-        });
-
-    });
-
-
-    displayJobs(jobs);
+    loadJobs();
 }
 
+searchInput.addEventListener("input", displayJobs);
 
-// Display jobs on the page
-function displayJobs(jobsToDisplay) {
+tabs.forEach(tab => {
 
-    jobResults.replaceChildren();
+    tab.addEventListener("click", () => {
 
-    // No jobs
-    if (jobsToDisplay.length === 0) {
+        selectedTab = tab.dataset.tab;
 
-        const noJobsMessage = document.createElement("div");
-
-        noJobsMessage.className = "no-jobs-message";
-
-        noJobsMessage.textContent = "No jobs found.";
-
-        jobResults.appendChild(noJobsMessage);
-
-        return;
-    }
-
-
-    // Create a card for each job
-    jobsToDisplay.forEach(function (job) {
-
-        const jobCard = document.createElement("div");
-
-        jobCard.className = "card";
-
-        jobCard.addEventListener("click", function () {
-            window.location.href = `manageJobs-details.html?id=${job.id}`;
+        tabs.forEach(otherTab => {
+            otherTab.setAttribute("aria-pressed", String(otherTab === tab));
         });
 
-
-        // Job Name
-        const jobName = document.createElement("div");
-
-        jobName.className = "job-title";
-
-        jobName.textContent = job.technicians.length > 0
-            ? job.technicians.join(", ")
-            : "Unassigned";
-
-
-        // Customer
-        const jobCustomer = document.createElement("div");
-
-        jobCustomer.className = "detail";
-
-        jobCustomer.textContent =
-            `Customer: ${job.customers?.name || "Not assigned"}`;
-
-
-        // Machine
-        const jobMachine = document.createElement("div");
-
-        jobMachine.className = "detail";
-
-        jobMachine.textContent =
-            `Machine: ${job.machines?.name || "Not assigned"}`;
-
-
-        // Service
-        const jobService = document.createElement("div");
-
-        jobService.className = "detail";
-
-        jobService.textContent =
-            `Service: ${job.service_type || "Not specified"}`;
-
-
-        // Date & Time
-        const jobDateTime = document.createElement("div");
-
-        jobDateTime.className = "detail";
-
-        let formattedDate = "Date not set";
-        let formattedTime = "Time not set";
-
-
-        // Format date
-        if (job.job_date) {
-
-            const date = new Date(job.job_date + "T00:00:00");
-
-            formattedDate = date.toLocaleDateString("en-GB", {
-                day: "2-digit",
-                month: "short",
-                year: "numeric"
-            });
-        }
-
-
-        // Format time
-        if (job.job_time) {
-
-            formattedTime = job.job_time.substring(0, 5);
-        }
-
-
-        jobDateTime.textContent =
-            `Date & Time: ${formattedDate} · ${formattedTime}`;
-
-        //Delete Button
-        const deleteBtn = document.createElement("button");
-
-        deleteBtn.className = "delete-job";
-        deleteBtn.textContent = "Delete";
-
-        deleteBtn.addEventListener("click", async function (event) {
-
-            event.stopPropagation();
-
-            const confirmed = confirm(
-                "Are you sure you want to delete this job?"
-            );
-
-            if (!confirmed) {
-                return;
-            }
-
-            const { error } = await db
-                .from("jobs")
-                .delete()
-                .eq("id", job.id);
-
-            if (error) {
-                console.error("Error deleting job:", error);
-                return;
-            }
-
-            loadJobs();
-        });
-
-
-        // Add everything to the card
-        jobCard.appendChild(jobName);
-        jobCard.appendChild(jobCustomer);
-        jobCard.appendChild(jobMachine);
-        jobCard.appendChild(jobService);
-        jobCard.appendChild(jobDateTime);
-        jobCard.appendChild(deleteBtn);
-
-
-        // Add card to page
-        jobResults.appendChild(jobCard);
+        displayJobs();
     });
-}
 
+});
 
-// Load jobs when page opens
+showMessage(jobResults, "Loading…");
 loadJobs();

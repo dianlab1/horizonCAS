@@ -6,156 +6,117 @@ const machineSerial = document.querySelector(".machine-serial");
 const machineCustomer = document.querySelector(".machine-customer");
 const partResults = document.querySelector(".part-results");
 
-const addPartButton = document.querySelector("#addPartButton");
-const removePartButton = document.querySelector("#removePartButton");
 const addPartModal = document.querySelector("#addPartModal");
-const closePartModal = document.querySelector("#closePartModal");
-const cancelPartModal = document.querySelector("#cancelPartModal");
 const partSearch = document.querySelector("#partSearch");
 const availableParts = document.querySelector("#availableParts");
 
 const removePartModal = document.querySelector("#removePartModal");
-const closeRemovePartModal = document.querySelector("#closeRemovePartModal");
-const cancelRemovePartModal = document.querySelector("#cancelRemovePartModal");
 const assignedParts = document.querySelector("#assignedParts");
 
 let availablePartList = [];
 
-let selectedMachine;
-
 async function loadMachine() {
 
-    // Get the machine
-    const { data: machine, error: machineError } = await db
+    const { data: machine, error } = await db
         .from("machines")
-        .select("*")
+        .select("*, customers!machines_customer_id_fkey(name)")
         .eq("id", machineId)
         .single();
 
-    if (machineError) {
-        console.error("Error loading machine:", machineError);
-        machineName.textContent = "Machine not found";
+    if (error) {
+        console.error("Error loading machine:", error);
+        machineName.textContent = "Couldn't load this machine";
         return;
     }
 
-    selectedMachine = machine;
-    partResults.replaceChildren();
-
-    // Display machine information
     machineName.textContent = machine.name;
+    machineSerial.textContent = `Serial: ${machine.serial_number || "No serial number"}`;
+    machineCustomer.textContent = `Customer: ${machine.customers?.name || "Not assigned"}`;
+}
 
-    machineSerial.textContent =
-        `Serial: ${machine.serial_number || "No serial number"}`;
+// The ids of this machine's parts, or null if they couldn't be loaded
+async function fetchAssignedPartIds() {
 
-    // Get the customer
-    if (machine.customer_id) {
-
-        const { data: customer, error: customerError } = await db
-            .from("customers")
-            .select("name")
-            .eq("id", machine.customer_id)
-            .single();
-
-        if (customerError) {
-            console.error("Error loading customer:", customerError);
-        } else {
-            machineCustomer.textContent =
-                `Customer: ${customer.name}`;
-        }
-    }
-
-    // Get the parts used by this machine
-    const { data: machineParts, error: machinePartsError } = await db
+    const { data, error } = await db
         .from("machine_parts")
         .select("part_id")
         .eq("machine_id", machineId);
 
-    if (machinePartsError) {
-        console.error("Error loading machine parts:", machinePartsError);
-        return;
+    if (error) {
+        console.error("Error loading assigned parts:", error);
+        return null;
     }
 
-    // If this machine has no parts
-    if (machineParts.length === 0) {
-        const noParts = document.createElement("div");
-        noParts.className = "no-result";
-        noParts.textContent = "No parts assigned";
-        partResults.appendChild(noParts);
-        return;
-    }
-
-    // Get the actual part IDs
-    const partIds = machineParts.map(machinePart => {
-        return machinePart.part_id;
-    });
-
-    // Get the actual parts
-    const { data: parts, error: partsError } = await db
-        .from("parts")
-        .select("*")
-        .in("id", partIds);
-
-    if (partsError) {
-        console.error("Error loading parts:", partsError);
-        return;
-    }
-
-    // Create part cards
-    parts.forEach(part => {
-
-        const partCard = document.createElement("div");
-        partCard.className = "part-card";
-
-        const partName = document.createElement("div");
-        partName.className = "part-name";
-        partName.textContent = part.name;
-
-        const partType = document.createElement("div");
-        partType.className = "part-type";
-        partType.textContent = part.category || "";
-
-        partCard.appendChild(partName);
-        partCard.appendChild(partType);
-
-        partResults.appendChild(partCard);
-
-        partCard.addEventListener("click", function () {
-
-            window.location.href =
-                `../parts/parts-details.html?id=${part.id}&machineId=${machineId}`;
-
-        });
-    });
+    return data.map(row => row.part_id);
 }
 
-loadMachine();
+// This machine's parts, or null if they couldn't be loaded
+async function fetchAssignedParts() {
 
-const backButton = document.querySelector("#backButton");
+    const partIds = await fetchAssignedPartIds();
 
-backButton.addEventListener("click", function () {
-
-    if (selectedMachine && selectedMachine.customer_id) {
-        window.location.href =
-            "../machines/machines.html";
-    } else {
-        window.location.href = "../customers/customers.html";
+    if (!partIds || partIds.length === 0) {
+        return partIds;
     }
-});
 
-const editButton = document.querySelector("#editButton");
+    const { data: parts, error } = await db
+        .from("parts")
+        .select("*")
+        .in("id", partIds)
+        .order("name");
 
-editButton.addEventListener("click", function () {
+    if (error) {
+        console.error("Error loading parts:", error);
+        return null;
+    }
+
+    return parts;
+}
+
+async function loadParts() {
+
+    const parts = await fetchAssignedParts();
+
+    if (!parts) {
+        showMessage(partResults, "Couldn't load the parts. Check your connection and try again.");
+        return;
+    }
+
+    if (parts.length === 0) {
+        showMessage(partResults, "No parts assigned");
+        return;
+    }
+
+    partResults.replaceChildren(...parts.map(part => {
+
+        const card = makeElement("a", "card");
+        card.href = `../parts/parts-details.html?id=${part.id}&machineId=${machineId}`;
+
+        const heading = makeElement("div", "card-heading");
+        heading.append(
+            makeElement("div", "card-title", part.name),
+            makeElement("div", "card-subtitle", part.category || "No type")
+        );
+        card.append(heading);
+
+        return card;
+    }));
+}
+
+showMessage(partResults, "Loading…");
+loadMachine();
+loadParts();
+
+
+// ---------- Edit and delete ----------
+
+document.querySelector("#editButton").addEventListener("click", function () {
     window.location.href = `machine-form.html?id=${machineId}`;
 });
 
-const deleteBtn = document.querySelector("#deleteButton");
+document.querySelector("#deleteButton").addEventListener("click", async function () {
 
-deleteBtn.addEventListener("click", async function () {
-    const confirmed = confirm(
-        "Are you sure you want to delete this machine ?"
-    );
-
-    if (!confirmed) {
+    if (!confirm("Are you sure you want to delete this machine?")) {
         return;
     }
 
@@ -170,129 +131,80 @@ deleteBtn.addEventListener("click", async function () {
         return;
     }
 
-    window.location.href = "../machines/machines.html";
+    window.location.href = "machines.html";
 });
 
-addPartButton.addEventListener("click", async function () {
-    addPartModal.classList.add("active");
 
-    await loadAvailableParts();
-});
+// ---------- Add and remove parts ----------
 
-closePartModal.addEventListener("click", function () {
-    addPartModal.classList.remove("active");
-});
+// Fills one of the two dialogs with parts to tap
+function displayPartOptions(container, parts, emptyText, onChoose) {
 
-cancelPartModal.addEventListener("click", function () {
-    addPartModal.classList.remove("active");
-});
-
-addPartModal.addEventListener("click", function (event) {
-    if (event.target === addPartModal) {
-        addPartModal.classList.remove("active");
-    }
-});
-
-async function loadAvailableParts() {
-
-    const { data: assignedParts, error: assignedError } = await db
-        .from("machine_parts")
-        .select("part_id")
-        .eq("machine_id", machineId);
-
-    if (assignedError) {
-        console.error("Error loading assigned parts:", assignedError);
+    if (parts.length === 0) {
+        showMessage(container, emptyText);
         return;
     }
 
-    const assignedPartIds = assignedParts.map(function (item) {
-        return item.part_id;
-    });
+    container.replaceChildren(...parts.map(part => {
 
-    const { data: allParts, error: partsError } = await db
-        .from("parts")
-        .select("*")
-        .order("name");
-
-    if (partsError) {
-        console.error("Error loading parts:", partsError);
-        return;
-    }
-
-    availablePartList = allParts.filter(function (part) {
-        return !assignedPartIds.includes(part.id);
-    });
-
-    displayAvailableParts(availablePartList);
-}
-
-function displayAvailableParts(partsToDisplay) {
-
-    availableParts.replaceChildren();
-
-    if (partsToDisplay.length === 0) {
-        const noParts = document.createElement("div");
-
-        noParts.className = "no-available-parts";
-
-        noParts.textContent = "No available parts found.";
-
-        availableParts.appendChild(noParts);
-
-        return;
-    };
-
-    partsToDisplay.forEach(function (part) {
-        const partElement = document.createElement("div");
-        partElement.className = "available-part";
-
-        const name = document.createElement("div");
-        name.className = "available-part-name";
-        name.textContent = part.name;
-
-        const info = document.createElement("div");
-        info.className = "available-part-info";
-        info.textContent = part.category || "No type";
-
-        const code = document.createElement("div");
-        code.className = "available-part-code";
-        code.textContent =
+        const code =
             part.enviro_code ||
             part.shumbala_code ||
             part.manufacturer_part_number ||
             "No part code";
 
-        partElement.appendChild(name);
-        partElement.appendChild(info);
-        partElement.appendChild(code);
-
-        availableParts.appendChild(partElement);
-
-        partElement.addEventListener("click", function () {
-            assignPart(part.id);
-        });
-    });
-};
-
-partSearch.addEventListener("input", function () {
-
-    const searchTerm = partSearch.value.toLowerCase().trim();
-
-    const filteredParts = availablePartList.filter(function (part) {
-
-        return (
-            (part.name || "").toLowerCase().includes(searchTerm) ||
-            (part.category || "").toLowerCase().includes(searchTerm) ||
-            (part.enviro_code || "").toLowerCase().includes(searchTerm) ||
-            (part.shumbala_code || "").toLowerCase().includes(searchTerm) ||
-            (part.manufacturer_part_number || "").toLowerCase().includes(searchTerm) ||
-            (part.local_code || "").toLowerCase().includes(searchTerm)
+        const option = makeElement("button", "part-option");
+        option.type = "button";
+        option.append(
+            makeElement("div", "card-title", part.name),
+            makeElement("div", "card-subtitle", part.category || "No type"),
+            makeElement("div", "card-code", code)
         );
+        option.addEventListener("click", () => onChoose(part.id));
 
+        return option;
+    }));
+}
+
+function displayAvailableParts() {
+
+    const partsToDisplay = availablePartList.filter(part => {
+        return matchesSearch(partSearch.value, [
+            part.name,
+            part.category,
+            part.enviro_code,
+            part.shumbala_code,
+            part.manufacturer_part_number,
+            part.local_code
+        ]);
     });
 
-    displayAvailableParts(filteredParts);
+    displayPartOptions(availableParts, partsToDisplay, "No available parts found.", assignPart);
+}
 
+partSearch.addEventListener("input", displayAvailableParts);
+
+document.querySelector("#addPartButton").addEventListener("click", async function () {
+
+    partSearch.value = "";
+    showMessage(availableParts, "Loading…");
+    addPartModal.showModal();
+
+    const assignedPartIds = await fetchAssignedPartIds();
+
+    const { data: allParts, error } = await db
+        .from("parts")
+        .select("*")
+        .order("name");
+
+    if (error || !assignedPartIds) {
+        console.error("Error loading parts:", error);
+        showMessage(availableParts, "Couldn't load the parts. Check your connection and try again.");
+        return;
+    }
+
+    availablePartList = allParts.filter(part => !assignedPartIds.includes(part.id));
+    displayAvailableParts();
 });
 
 async function assignPart(partId) {
@@ -310,115 +222,28 @@ async function assignPart(partId) {
         return;
     }
 
-    addPartModal.classList.remove("active");
-    await loadMachine();
-
+    addPartModal.close();
+    loadParts();
 }
 
-removePartButton.addEventListener("click", async function () {
-    removePartModal.classList.add("active");
+document.querySelector("#removePartButton").addEventListener("click", async function () {
 
-    await loadAssignedParts();
+    showMessage(assignedParts, "Loading…");
+    removePartModal.showModal();
+
+    const parts = await fetchAssignedParts();
+
+    if (!parts) {
+        showMessage(assignedParts, "Couldn't load the parts. Check your connection and try again.");
+        return;
+    }
+
+    displayPartOptions(assignedParts, parts, "No parts assigned to this machine.", removePart);
 });
-
-async function loadAssignedParts() {
-
-    const { data: machineParts, error } = await db
-        .from("machine_parts")
-        .select("part_id")
-        .eq("machine_id", machineId);
-
-    if (error) {
-        console.error("Error loading assigned parts:", error);
-        return;
-    }
-
-    const partIds = machineParts.map(function (machinePart) {
-        return machinePart.part_id;
-    });
-
-    if (partIds.length === 0) {
-        assignedParts.replaceChildren();
-
-        const noParts = document.createElement("div");
-        noParts.className = "no-available-parts";
-        noParts.textContent = "No parts assigned to this machine.";
-
-        assignedParts.appendChild(noParts);
-
-        return;
-    }
-
-    const { data: parts, error: partsError } = await db
-        .from("parts")
-        .select("*")
-        .in("id", partIds);
-
-    if (partsError) {
-        console.error("Error loading parts:", partsError);
-        return;
-    }
-
-    displayAssignedParts(parts);
-}
-
-function displayAssignedParts(partsToDisplay) {
-
-    assignedParts.replaceChildren();
-
-    if (partsToDisplay.length === 0) {
-        const noParts = document.createElement("div");
-
-        noParts.className = "no-available-parts";
-
-        noParts.textContent = "No parts assigned to this machine.";
-
-        assignedParts.appendChild(noParts);
-
-        return;
-    }
-
-    partsToDisplay.forEach(function (part) {
-
-        const partElement = document.createElement("div");
-        partElement.className = "available-part";
-
-        const name = document.createElement("div");
-        name.className = "available-part-name";
-        name.textContent = part.name;
-
-        const info = document.createElement("div");
-        info.className = "available-part-info";
-        info.textContent = part.category || "No type";
-
-        const code = document.createElement("div");
-        code.className = "available-part-code";
-
-        code.textContent =
-            part.enviro_code ||
-            part.shumbala_code ||
-            part.manufacturer_part_number ||
-            "No part code";
-
-        partElement.appendChild(name);
-        partElement.appendChild(info);
-        partElement.appendChild(code);
-
-        partElement.addEventListener("click", function () {
-            removePart(part.id);
-        });
-
-        assignedParts.appendChild(partElement);
-    });
-}
 
 async function removePart(partId) {
 
-    const confirmed = confirm(
-        "Are you sure you want to remove this part from the machine?"
-    );
-
-    if (!confirmed) {
+    if (!confirm("Are you sure you want to remove this part from the machine?")) {
         return;
     }
 
@@ -434,21 +259,18 @@ async function removePart(partId) {
         return;
     }
 
-    removePartModal.classList.remove("active");
-
-    await loadMachine();
+    removePartModal.close();
+    loadParts();
 }
 
-closeRemovePartModal.addEventListener("click", function () {
-    removePartModal.classList.remove("active");
-});
+document.querySelector("#closePartModal").addEventListener("click", () => addPartModal.close());
+document.querySelector("#closeRemovePartModal").addEventListener("click", () => removePartModal.close());
 
-cancelRemovePartModal.addEventListener("click", function () {
-    removePartModal.classList.remove("active");
-});
-
-removePartModal.addEventListener("click", function (event) {
-    if (event.target === removePartModal) {
-        removePartModal.classList.remove("active");
-    }
+// Tapping outside a dialog closes it
+[addPartModal, removePartModal].forEach(modal => {
+    modal.addEventListener("click", event => {
+        if (event.target === modal) {
+            modal.close();
+        }
+    });
 });

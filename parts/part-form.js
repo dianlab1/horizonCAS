@@ -1,19 +1,33 @@
-const partName = document.querySelector(".name-input");
-const partType = document.querySelector(".type-input");
-const partEnviro = document.querySelector(".enviro-input");
-const partShumbala = document.querySelector(".shumbala-input");
-const partLocal = document.querySelector(".local-input");
-const partMan = document.querySelector(".man-input");
-const partFilrec = document.querySelector(".filrec-input");
-const partDesc = document.querySelector(".description-input");
-const partNotes = document.querySelector(".notes-input");
-const saveBtn = document.querySelector(".save");
-const cancelBtn = document.querySelector(".cancel");
+// Creates a part, or edits one when the address has an id
+
+// Each column in the parts table, and the input that fills it
+const inputs = {
+    name: document.querySelector(".name-input"),
+    category: document.querySelector(".type-input"),
+    enviro_code: document.querySelector(".enviro-input"),
+    shumbala_code: document.querySelector(".shumbala-input"),
+    local_code: document.querySelector(".local-input"),
+    manufacturer_part_number: document.querySelector(".man-input"),
+    filrec: document.querySelector(".filrec-input"),
+    description: document.querySelector(".description-input"),
+    notes: document.querySelector(".notes-input")
+};
 
 const params = new URLSearchParams(window.location.search);
-const partId = Number(params.get("id"));
+const partId = params.get("id");
+
+const previousPage = partId
+    ? `parts-details.html?id=${partId}`
+    : "parts.html";
 
 async function loadPart() {
+
+    if (!partId) {
+        return true;
+    }
+
+    setFormTitle("Edit Part");
+
     const { data: part, error } = await db
         .from("parts")
         .select("*")
@@ -21,97 +35,46 @@ async function loadPart() {
         .single();
 
     if (error) {
-        console.error("Error Loading Part", error);
+        console.error("Error loading part:", error);
+        return false;
+    }
+
+    Object.entries(inputs).forEach(([column, input]) => {
+        input.value = part[column] || "";
+    });
+
+    return true;
+}
+
+async function savePart() {
+
+    const partData = {};
+
+    Object.entries(inputs).forEach(([column, input]) => {
+        partData[column] = input.value.trim();
+    });
+
+    if (partData.name === "") {
+        alert("Please enter a part name.");
         return;
     }
 
-    partName.value = part.name || "";
-    partType.value = part.category || "";
-    partEnviro.value = part.enviro_code || "";
-    partShumbala.value = part.shumbala_code || "";
-    partLocal.value = part.local_code || "";
-    partMan.value = part.manufacturer_part_number || "";
-    partFilrec.value = part.filrec || "";
-    partDesc.value = part.description || "";
-    partNotes.value = part.notes || "";
-};
-
-async function initializeForm() {
-
-    if (partId) {
-        await loadPart();
-    };
-};
-
-initializeForm();
-
-saveBtn.addEventListener("click", async function () {
-
-    const name = partName.value.trim();
-    const type = partType.value.trim();
-    const enviro = partEnviro.value.trim();
-    const shumbala = partShumbala.value.trim();
-    const local = partLocal.value.trim();
-    const man = partMan.value.trim();
-    const filrec = partFilrec.value.trim();
-    const desc = partDesc.value.trim();
-    const notes = partNotes.value.trim();
-
-    if (name === "") {
-        alert("Please Enter Part Name");
+    if (partData.category === "") {
+        alert("Please enter a part type.");
         return;
     }
 
-    if (type === "") {
-        alert("Please Enter Part Type");
-        return;
-    }
-
-    const partData = {
-        name: name,
-        category: type,
-        local_code: local,
-        manufacturer_part_number: man,
-        enviro_code: enviro,
-        shumbala_code: shumbala,
-        filrec: filrec,
-        description: desc,
-        notes: notes
-    };
-
-    let error;
-
-    if (partId) {
-        const result = await db
-            .from("parts")
-            .update(partData)
-            .eq("id", partId);
-
-        error = result.error;
-    } else {
-
-        const result = await db
-            .from("parts")
-            .insert(partData);
-
-        error = result.error;
-    }
+    const { error } = partId
+        ? await db.from("parts").update(partData).eq("id", partId)
+        : await db.from("parts").insert(partData);
 
     if (error) {
-        console.error("Full Error:", error);
+        console.error("Error saving part:", error);
         alert("Could not save part.");
         return;
     }
 
-    if (partId) {
-        window.location.href =
-            `../parts/parts-details.html?id=${partId}`;
-    } else {
-        window.location.href = "../parts/parts.html";
-    }
+    return previousPage;
+}
 
-});
-
-cancelBtn.addEventListener("click", function () {
-    window.location.href = "../parts/parts.html";
-});
+setUpForm({ load: loadPart, save: savePart, cancelTo: previousPage });

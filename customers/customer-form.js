@@ -1,16 +1,25 @@
+// Creates a customer, or edits one when the address has an id
+
 const customerName = document.querySelector(".name-input");
 const customerContact = document.querySelector(".person-input");
 const customerPhone = document.querySelector(".phone-input");
 const customerLocation = document.querySelector(".location-input");
-const saveBtn = document.querySelector(".save");
-const cancelBtn = document.querySelector(".cancel");
 
 const params = new URLSearchParams(window.location.search);
 const customerId = params.get("id");
 
-let customers = [];
+const previousPage = customerId
+    ? `customer-details.html?id=${customerId}`
+    : "customers.html";
 
 async function loadCustomer() {
+
+    if (!customerId) {
+        return true;
+    }
+
+    setFormTitle("Edit Customer");
+
     const { data: customer, error } = await db
         .from("customers")
         .select("*")
@@ -18,8 +27,8 @@ async function loadCustomer() {
         .single();
 
     if (error) {
-        console.error("Error Loading Customers", error);
-        return;
+        console.error("Error loading customer:", error);
+        return false;
     }
 
     customerName.value = customer.name || "";
@@ -27,70 +36,34 @@ async function loadCustomer() {
     customerPhone.value = customer.phone_number || "";
     customerLocation.value = customer.location || "";
 
-};
+    return true;
+}
 
-async function initializeForm() {
+async function saveCustomer() {
 
-    if (customerId) {
-        await loadCustomer();
+    const customerData = {
+        name: customerName.value.trim(),
+        contact_person: customerContact.value.trim(),
+        phone_number: customerPhone.value.trim(),
+        location: customerLocation.value.trim()
     };
-};
 
-initializeForm();
-
-saveBtn.addEventListener("click", async function () {
-
-    const name = customerName.value.trim();
-    const contact = customerContact.value.trim();
-    const phone = customerPhone.value.trim();
-    const location = customerLocation.value.trim();
-
-    if (name === "") {
+    if (customerData.name === "") {
         alert("Please enter customer name");
         return;
     }
 
-    const customerData = {
-        name,
-        contact_person: contact,
-        phone_number: phone,
-        location
-    };
-
-    let error;
-
-    if (customerId) {
-
-        const result = await db
-            .from("customers")
-            .update(customerData)
-            .eq("id", customerId);
-
-        error = result.error;
-
-    } else {
-
-        const result = await db
-            .from("customers")
-            .insert(customerData);
-
-        error = result.error;
-    }
+    const { error } = customerId
+        ? await db.from("customers").update(customerData).eq("id", customerId)
+        : await db.from("customers").insert(customerData);
 
     if (error) {
-        console.error("Full Error:", error);
+        console.error("Error saving customer:", error);
         alert("Could not save customer.");
         return;
     }
 
-    if (customerId) {
-        window.location.href =
-            `../customers/customer-details.html?id=${customerId}`;
-    } else {
-        window.location.href = "../customers/customers.html";
-    }
-});
+    return previousPage;
+}
 
-cancelBtn.addEventListener("click", function () {
-    window.location.href = "../customers/customers.html";
-});
+setUpForm({ load: loadCustomer, save: saveCustomer, cancelTo: previousPage });

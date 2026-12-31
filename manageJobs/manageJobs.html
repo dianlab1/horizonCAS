@@ -4,67 +4,42 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="manifest" href="../manifest.json">
     <meta name="theme-color" content="#102b37">
-    <title>ManageJobs</title>
-    <link rel="stylesheet" href="manageJobs.css">
+    <title>Manage Jobs · Horizon</title>
+    <link rel="manifest" href="../manifest.json">
+    <link rel="apple-touch-icon" href="../icons/icon-192.png">
+    <link rel="stylesheet" href="../app.css">
 </head>
 
 <body>
 
-    <div class="create-and-manage-jobs">
-        <div class="content">
-            <div class="header">
-                <img class="arrow-left" src="../icons/left-arrow.png" />
-                <div class="heading">
-                    <div class="title">Create / Manage Jobs</div>
-                    <div class="subtitle">12 active · 3 need attention</div>
-                </div>
-                <img class="bell" src="../icons/bell.png" />
-            </div>
-            <div class="jobs">
-                <button class="addJobBtn">Create Job</button>
-                <input class="search" type="text" placeholder="Search jobs..." />
-                <div class="tabs">
-                    <div class="tab">
-                        <div class="label2">Active 12</div>
-                    </div>
-                    <div class="tab2">
-                        <div class="label3">Scheduled 7</div>
-                    </div>
-                    <div class="tab2">
-                        <div class="label3">Complete</div>
-                    </div>
-                </div>
-                <div class="job-results"></div>
+    <header class="header">
+        <a class="back-button" href="../main/main.html" aria-label="Back"><svg class="icon" aria-hidden="true"><use href="../icons/icons.svg#arrow-left"></use></svg></a>
+        <div class="heading">
+            <h1 class="title">Create / Manage Jobs</h1>
+            <p class="subtitle">&nbsp;</p>
+        </div>
+        <svg class="icon bell" aria-hidden="true"><use href="../icons/icons.svg#bell"></use></svg>
+    </header>
 
-                <!-- <div class="bottom-navigation">
-            <div class="navigation-item">
-                <img class="home" src="home0.svg" />
-                <div class="label7">Home</div>
-            </div>
-            <div class="navigation-item">
-                <img class="clipboard" src="clipboard0.svg" />
-                <div class="label8">Jobs</div>
-            </div>
-            <div class="navigation-item">
-                <img class="boxes" src="boxes0.svg" />
-                <div class="label7">Stock</div>
-            </div>
-            <div class="navigation-item">
-                <img class="menu" src="menu0.svg" />
-                <div class="label7">More</div>
-            </div>
-        </div> -->
-            </div>
+    <main class="content">
+        <a class="button button-primary create-job" href="manageJobs-form.html"><svg class="icon" aria-hidden="true"><use href="../icons/icons.svg#plus"></use></svg>Create Job</a>
+        <input class="search" type="search" placeholder="Search jobs" aria-label="Search jobs">
+        <div class="tabs" role="group" aria-label="Show jobs">
+            <button type="button" class="tab" data-tab="open" aria-pressed="true">Open</button>
+            <button type="button" class="tab" data-tab="running" aria-pressed="false">In progress</button>
+            <button type="button" class="tab" data-tab="complete" aria-pressed="false">Complete</button>
+        </div>
+        <div class="job-results card-list"></div>
+    </main>
 
-
-
-            <script src="../vendor/supabase-js-2.121.0.js"></script>
-            <script src="../supabase.js"></script>
-            <script src="../auth.js"></script>
-            <script src="manageJobs.js"></script>
-            <script src="../pwa.js"></script>
+    <script src="../vendor/supabase-js-2.121.0.js"></script>
+    <script src="../supabase.js"></script>
+    <script src="../auth.js"></script>
+    <script src="../ui.js"></script>
+    <script src="../jobs.js"></script>
+    <script src="manageJobs.js"></script>
+    <script src="../pwa.js"></script>
 </body>
 
 </html>

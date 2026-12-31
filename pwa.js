@@ -4,7 +4,7 @@ let refreshing = false;
 const appRoot = new URL("./", document.currentScript.src).href;
 
 // Updating reloads the page, so don't ask while someone is filling in a form
-const isFormPage = /(-form|manageJobs-details)\.html$/.test(window.location.pathname);
+const isFormPage = /-form\.html$/.test(window.location.pathname);
 
 if ("serviceWorker" in navigator) {
 
@@ -30,12 +30,12 @@ if ("serviceWorker" in navigator) {
 
 
             // Check for a new version immediately
-            registration.update();
+            registration.update().catch(() => { });
 
 
             // Check for updates every 15 minutes
             setInterval(() => {
-                registration.update();
+                registration.update().catch(() => { });
             }, 15 * 60 * 1000);
 
 
