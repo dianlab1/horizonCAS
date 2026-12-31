@@ -4,86 +4,50 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="manifest" href="../manifest.json">
     <meta name="theme-color" content="#102b37">
-    <title>Customer Details</title>
-
-    <link rel="stylesheet" href="customer-details.css">
+    <title>Customer · Horizon</title>
+    <link rel="manifest" href="../manifest.json">
+    <link rel="apple-touch-icon" href="../icons/icon-192.png">
+    <link rel="stylesheet" href="../app.css">
 </head>
 
 <body>
 
-    <div class="customer-details-page">
+    <header class="header">
+        <a class="back-button" id="backButton" href="customers.html" aria-label="Back"><svg class="icon" aria-hidden="true"><use href="../icons/icons.svg#arrow-left"></use></svg></a>
+        <div class="heading">
+            <h1 class="title">Customer</h1>
+            <p class="subtitle">Customer details</p>
+        </div>
+        <div class="header-actions">
+            <button type="button" class="button" id="editButton">Edit</button>
+            <button type="button" class="button button-danger" id="deleteButton">Delete</button>
+        </div>
+    </header>
 
-        <header class="header">
-
-            <button class="back-button" id="backButton">
-                ←
-            </button>
-
-            <div class="heading">
-                <div class="title">Customer</div>
-                <div class="subtitle">Customer details</div>
-            </div>
-            <div class="customer-actions">
-                <button id="editButton">Edit Customer</button>
-                <button id="deleteButton">Delete Customer</button>
-            </div>
-
-        </header>
-
-
-        <main class="content">
-
-            <div class="card">
-
-                <div class="customer-header">
-
-                    <div class="initials">
-                        <div class="initials-value"></div>
-                    </div>
-
-                    <div class="customer">
-                        <div class="name"></div>
-                        <div class="contact"></div>
-                    </div>
-
+    <main class="content detail-page">
+        <div class="card">
+            <div class="card-header">
+                <div class="avatar initials-value"></div>
+                <div class="card-heading">
+                    <h2 class="card-title name"></h2>
+                    <p class="card-subtitle contact"></p>
                 </div>
-
-
-                <div class="detail">
-
-                    <img class="detail-icon" src="../icons/phone_icon.png" alt="Phone">
-
-                    <div class="value phone-number"></div>
-
-                </div>
-
-
-                <div class="detail">
-
-                    <img class="detail-icon" src="../icons/location_icon.png" alt="Location">
-
-                    <div class="value location"></div>
-
-                </div>
-
             </div>
+            <div class="detail"><svg class="icon" aria-hidden="true"><use href="../icons/icons.svg#phone"></use></svg><a class="phone-number"></a></div>
+            <div class="detail"><svg class="icon" aria-hidden="true"><use href="../icons/icons.svg#map-pin"></use></svg><span class="location"></span></div>
+        </div>
 
-            <div class="section-title">Machines</div>
-            <div class="machine-results"></div>
-
-        </main>
-
-    </div>
-
+        <h2 class="section-title">Machines</h2>
+        <div class="machine-results card-list"></div>
+    </main>
 
     <script src="../vendor/supabase-js-2.121.0.js"></script>
     <script src="../supabase.js"></script>
     <script src="../auth.js"></script>
+    <script src="../ui.js"></script>
     <script src="customer-details.js"></script>
     <script src="../pwa.js"></script>
-
 </body>
 
 </html>

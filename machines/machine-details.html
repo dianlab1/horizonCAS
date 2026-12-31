@@ -4,146 +4,81 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="manifest" href="../manifest.json">
     <meta name="theme-color" content="#102b37">
-
-    <title>Machine Details</title>
-
-    <link rel="stylesheet" href="machine-details.css">
+    <title>Machine · Horizon</title>
+    <link rel="manifest" href="../manifest.json">
+    <link rel="apple-touch-icon" href="../icons/icon-192.png">
+    <link rel="stylesheet" href="../app.css">
 </head>
 
 <body>
 
-    <div class="machine-details-page">
+    <header class="header">
+        <a class="back-button" id="backButton" href="machines.html" aria-label="Back"><svg class="icon" aria-hidden="true"><use href="../icons/icons.svg#arrow-left"></use></svg></a>
+        <div class="heading">
+            <h1 class="title">Machine</h1>
+            <p class="subtitle">Machine details</p>
+        </div>
+        <div class="header-actions">
+            <button type="button" class="button" id="editButton">Edit</button>
+            <button type="button" class="button button-danger" id="deleteButton">Delete</button>
+        </div>
+    </header>
 
-        <header class="header">
-
-            <button class="back-button" id="backButton">
-                ←
-            </button>
-
-            <div class="heading">
-                <div class="title">Machine</div>
-                <div class="subtitle">Machine details</div>
+    <main class="content detail-page">
+        <div class="card">
+            <div class="card-header">
+                <div class="tile-icon tile-green"><svg class="icon" aria-hidden="true"><use href="../icons/icons.svg#anvil"></use></svg></div>
+                <div class="card-heading">
+                    <h2 class="card-title machine-name"></h2>
+                    <p class="card-subtitle machine-serial"></p>
+                    <p class="card-subtitle machine-customer"></p>
+                </div>
             </div>
-            <div class="machine-actions">
-                <button id="editButton">Edit Machine</button>
-                <button id="deleteButton">Delete Machine</button>
+        </div>
+
+        <h2 class="section-title">Parts</h2>
+        <div class="part-results card-list"></div>
+
+        <div class="part-actions">
+            <button type="button" class="button button-primary" id="addPartButton"><svg class="icon" aria-hidden="true"><use href="../icons/icons.svg#plus"></use></svg>Add Part</button>
+            <button type="button" class="button button-danger" id="removePartButton">Remove Part</button>
+        </div>
+    </main>
+
+    <dialog class="modal" id="addPartModal" aria-labelledby="addPartModalTitle">
+        <div class="modal-header">
+            <div>
+                <h2 class="modal-title" id="addPartModalTitle">Add Part</h2>
+                <p class="modal-subtitle">Select a part to assign to this machine</p>
             </div>
+            <button type="button" class="icon-button" id="closePartModal" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="../icons/icons.svg#x"></use></svg></button>
+        </div>
+        <div class="modal-body">
+            <input class="search" type="search" id="partSearch" placeholder="Search parts" aria-label="Search parts">
+            <div class="part-options" id="availableParts"></div>
+        </div>
+    </dialog>
 
-        </header>
-
-
-        <main class="content">
-
-            <!-- Machine information -->
-            <section class="machine-card">
-
-                <div class="machine-icon">
-                    ⚙
-                </div>
-
-                <div class="machine-information">
-
-                    <div class="machine-name"></div>
-
-                    <div class="machine-serial"></div>
-
-                    <div class="machine-customer"></div>
-
-                </div>
-
-            </section>
-
-
-            <!-- Parts -->
-            <section class="parts-section">
-
-                <div class="section-title">
-                    Parts
-                </div>
-
-                <div class="part-results"></div>
-
-                <div class="part-actions">
-                    <button id="addPartButton">+ Add Part</button>
-                    <button id="removePartButton">Remove Part</button>
-                </div>
-
-
-                <div class="modal-overlay" id="addPartModal">
-
-                    <div class="part-modal">
-
-                        <div class="modal-header">
-                            <div>
-                                <div class="modal-title">Add Part</div>
-                                <div class="modal-subtitle">
-                                    Select a part to assign to this machine
-                                </div>
-                            </div>
-
-                            <button class="modal-close" id="closePartModal">
-                                ×
-                            </button>
-                        </div>
-
-
-                        <div class="modal-search">
-                            <input type="text" id="partSearch" placeholder="Search parts...">
-                        </div>
-
-
-                        <div class="available-parts" id="availableParts">
-                        </div>
-
-
-                        <div class="modal-footer">
-                            <button id="cancelPartModal">
-                                Cancel
-                            </button>
-                        </div>
-
-                    </div>
-
-                </div>
-
-                <div class="modal-overlay" id="removePartModal">
-                    <div class="part-modal">
-
-                        <div class="modal-header">
-                            <div>
-                                <div class="modal-title">Remove Part</div>
-                                <div class="modal-subtitle">
-                                    Select a part to remove from this machine
-                                </div>
-                            </div>
-
-                            <button class="modal-close" id="closeRemovePartModal">×</button>
-                        </div>
-
-                        <div class="available-parts" id="assignedParts"></div>
-
-                        <div class="modal-footer">
-                            <button id="cancelRemovePartModal">Cancel</button>
-                        </div>
-
-                    </div>
-                </div>
-
-            </section>
-
-        </main>
-
-    </div>
-
+    <dialog class="modal" id="removePartModal" aria-labelledby="removePartModalTitle">
+        <div class="modal-header">
+            <div>
+                <h2 class="modal-title" id="removePartModalTitle">Remove Part</h2>
+                <p class="modal-subtitle">Select a part to remove from this machine</p>
+            </div>
+            <button type="button" class="icon-button" id="closeRemovePartModal" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="../icons/icons.svg#x"></use></svg></button>
+        </div>
+        <div class="modal-body">
+            <div class="part-options" id="assignedParts"></div>
+        </div>
+    </dialog>
 
     <script src="../vendor/supabase-js-2.121.0.js"></script>
     <script src="../supabase.js"></script>
     <script src="../auth.js"></script>
+    <script src="../ui.js"></script>
     <script src="machine-details.js"></script>
     <script src="../pwa.js"></script>
-
 </body>
 
 </html>

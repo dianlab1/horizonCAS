@@ -1,0 +1,618 @@
+/* Shared look of every page: colours, header, buttons, cards, forms, dialogs.
+   A page only has its own CSS file for things no other page uses. */
+
+:root {
+    --navy: #102b37;
+    --navy-soft: #183847;
+    --blue: #26708d;
+    --page: #e8edf0;
+    --surface: #ffffff;
+    --surface-soft: #f7f9fa;
+    --border: #d7e0e4;
+    --text: #172126;
+    --text-soft: #55646c;
+    --on-navy-soft: #c4d2d8;
+
+    --blue-bg: #e5f2f7;
+    --green: #247254;
+    --green-bg: #e5f4ed;
+    --amber: #8f5607;
+    --amber-bg: #fff2d8;
+    --red: #b53d35;
+    --red-bg: #fce9e7;
+
+    --radius: 14px;
+    --radius-small: 10px;
+    --shadow: 0 3px 12px rgba(16, 43, 55, 0.08);
+    --page-width: 1100px;
+    --narrow-width: 700px;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--page);
+    color: var(--text);
+    font: 400 14px/1.4 Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+h1,
+h2,
+p {
+    margin: 0;
+    font: inherit;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+    color: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+:focus-visible {
+    outline: 3px solid var(--blue);
+    outline-offset: 2px;
+}
+
+.header :focus-visible {
+    outline-color: #ffffff;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.icon {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+}
+
+
+/* ---------- Header ---------- */
+
+.header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 72px;
+    padding: 12px max(16px, calc((100% - var(--page-width)) / 2 + 16px));
+    background: var(--navy);
+    color: #ffffff;
+}
+
+.heading {
+    flex: 1;
+    min-width: 0;
+}
+
+.title {
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+.subtitle {
+    color: var(--on-navy-soft);
+    font-size: 12px;
+}
+
+.back-button {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin-left: -12px;
+    margin-right: -8px;
+    border-radius: var(--radius-small);
+}
+
+.back-button .icon {
+    width: 24px;
+    height: 24px;
+}
+
+.header-actions {
+    display: flex;
+    gap: 8px;
+}
+
+
+/* ---------- Page ---------- */
+
+.content {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-width: var(--page-width);
+    margin: 0 auto;
+    /* Room at the bottom for the offline bar in pwa.js */
+    padding: 16px 16px 80px;
+}
+
+.detail-page,
+.form-page {
+    max-width: var(--narrow-width);
+}
+
+.section-title {
+    margin-top: 6px;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+
+/* ---------- Buttons ---------- */
+
+.button {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-small);
+    background: var(--surface);
+    color: var(--navy-soft);
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.button .icon {
+    width: 18px;
+    height: 18px;
+}
+
+.button-primary {
+    border-color: var(--navy-soft);
+    background: var(--navy-soft);
+    color: #ffffff;
+}
+
+.button-danger {
+    border-color: #e6b8b8;
+    color: var(--red);
+}
+
+.button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.header .button {
+    border-color: #4d6b78;
+    background: transparent;
+    color: #ffffff;
+}
+
+@media (hover: hover) {
+    .button:hover:not(:disabled) {
+        background: var(--surface-soft);
+        border-color: var(--blue);
+    }
+
+    .button-primary:hover:not(:disabled) {
+        background: var(--blue);
+    }
+
+    .button-danger:hover:not(:disabled) {
+        border-color: var(--red);
+        background: var(--red-bg);
+    }
+
+    .header .button:hover:not(:disabled) {
+        background: var(--navy-soft);
+        border-color: #ffffff;
+    }
+}
+
+.icon-button {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-small);
+    background: var(--page);
+    color: var(--navy-soft);
+}
+
+
+/* ---------- Search and tabs ---------- */
+
+.search {
+    width: 100%;
+    height: 46px;
+    padding: 0 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-small);
+    background: var(--surface);
+    /* Below 16px, an iPhone zooms in when the box is tapped */
+    font-size: 16px;
+    appearance: none;
+}
+
+.search::placeholder,
+.field ::placeholder {
+    color: #6f7d84;
+}
+
+.tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.tab {
+    min-height: 40px;
+    padding: 0 16px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text-soft);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.tab[aria-pressed="true"] {
+    border-color: var(--navy-soft);
+    background: var(--navy-soft);
+    color: #ffffff;
+}
+
+
+/* ---------- Cards ---------- */
+
+.card-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+    gap: 12px;
+}
+
+.card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+@media (hover: hover) {
+    a.card:hover,
+    button.card:hover,
+    .card:has(> .card-link:hover) {
+        border-color: var(--blue);
+    }
+}
+
+/* Makes the whole card open the link, while its other buttons still work */
+.card-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius);
+}
+
+.card .button {
+    position: relative;
+    z-index: 1;
+    margin-top: auto;
+}
+
+.card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.card-heading {
+    flex: 1;
+    min-width: 0;
+}
+
+.card-title {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.card-subtitle {
+    color: var(--text-soft);
+    font-size: 13px;
+}
+
+.card-code {
+    color: var(--blue);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.detail {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    color: var(--text-soft);
+    font-size: 13px;
+}
+
+.detail .icon {
+    width: 16px;
+    height: 16px;
+    margin-top: 1px;
+}
+
+.detail a[href] {
+    color: var(--blue);
+    font-weight: 600;
+}
+
+.detail-label {
+    flex: 0 0 76px;
+    color: var(--text);
+    font-weight: 600;
+}
+
+.detail-alert {
+    color: var(--red);
+}
+
+.avatar,
+.tile-icon {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: var(--radius-small);
+    background: var(--blue-bg);
+    color: var(--blue);
+    font-weight: 700;
+}
+
+.tile-green { background: var(--green-bg); color: var(--green); }
+.tile-amber { background: var(--amber-bg); color: var(--amber); }
+.tile-red { background: var(--red-bg); color: var(--red); }
+.tile-grey { background: #eef2f4; color: var(--text-soft); }
+
+.badge {
+    flex-shrink: 0;
+    padding: 4px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+}
+
+.badge-green { background: var(--green-bg); color: var(--green); }
+.badge-amber { background: var(--amber-bg); color: var(--amber); }
+.badge-red { background: var(--red-bg); color: var(--red); }
+
+/* "Loading…", "No parts found" and "Couldn't load…" */
+.message {
+    grid-column: 1 / -1;
+    padding: 32px 20px;
+    border: 1px dashed #b9c7cd;
+    border-radius: var(--radius);
+    color: var(--text-soft);
+    text-align: center;
+}
+
+
+/* ---------- Forms ---------- */
+
+.form-page .card {
+    gap: 18px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.field-label {
+    padding: 0;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.field input:not([type="checkbox"]),
+.field select,
+.field textarea {
+    width: 100%;
+    min-width: 0;
+    height: 46px;
+    padding: 0 14px;
+    border: 1px solid #b9c7cd;
+    border-radius: var(--radius-small);
+    background: var(--surface);
+    font-size: 16px;
+}
+
+.field textarea {
+    height: 110px;
+    padding: 12px 14px;
+    resize: vertical;
+}
+
+.field select:disabled {
+    background: #f1f4f5;
+    color: var(--text-soft);
+}
+
+.field-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 18px 12px;
+}
+
+.technicians .field-label {
+    margin-bottom: 7px;
+}
+
+.technician-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-small);
+    background: var(--surface-soft);
+    cursor: pointer;
+}
+
+.technician-option input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--blue);
+}
+
+.form-actions,
+.part-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.form-actions .button {
+    min-height: 48px;
+}
+
+
+/* ---------- Dialogs ---------- */
+
+.modal {
+    width: min(520px, calc(100vw - 24px));
+    max-height: 90vh;
+    max-height: 90dvh;
+    padding: 0;
+    border: 0;
+    border-radius: 18px;
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 20px 60px rgba(16, 43, 55, 0.25);
+}
+
+.modal::backdrop {
+    background: rgba(16, 43, 55, 0.65);
+}
+
+.modal-header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+}
+
+.modal-title {
+    font-size: 18px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.modal-subtitle {
+    color: var(--text-soft);
+    font-size: 13px;
+}
+
+.modal-body {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 16px;
+}
+
+/* The parts to pick from in "Add Part" and "Remove Part" */
+.part-option {
+    display: block;
+    width: 100%;
+    padding: 12px 4px;
+    border: 0;
+    border-bottom: 1px solid var(--border);
+    background: none;
+    text-align: left;
+}
+
+.part-option:last-child {
+    border-bottom: 0;
+}
+
+@media (hover: hover) {
+    .part-option:hover {
+        background: var(--surface-soft);
+    }
+}
+
+
+/* ---------- Part details ---------- */
+
+.spec + .spec {
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+}
+
+.spec-label {
+    color: var(--text-soft);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.spec-value {
+    white-space: pre-wrap;
+}

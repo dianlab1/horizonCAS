@@ -4,57 +4,34 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="manifest" href="../manifest.json">
     <meta name="theme-color" content="#102b37">
-    <title>Customers</title>
-    <link rel="stylesheet" href="customers.css">
+    <title>Customers · Horizon</title>
+    <link rel="manifest" href="../manifest.json">
+    <link rel="apple-touch-icon" href="../icons/icon-192.png">
+    <link rel="stylesheet" href="../app.css">
 </head>
 
 <body>
 
-    <div class="customer-list">
-        <div class="content">
-            <div class="header">
-                <img class="arrow-left" src="../icons/left-arrow.png" />
-                <div class="heading">
-                    <div class="title">Customer List</div>
-                    <div class="subtitle">84 customers · 6 with active jobs</div>
-                </div>
-                <button class="add-customer">+ Add Customer</button>
-                <img class="bell" src="../icons/bell.png" />
-            </div>
-            <div class="directory">
-                <div class="search">
-                    <!-- <img class="search2" src="search1.svg" /> -->
-                    <input class="placeholder" type="text" placeholder="Search customer or contact">
-                    <!-- <img class="sliders-horizontal" src="sliders-horizontal0.svg" /> -->
-                </div>
-                <div class="customer-results"></div>
-            </div>
+    <header class="header">
+        <a class="back-button" href="../main/main.html" aria-label="Back"><svg class="icon" aria-hidden="true"><use href="../icons/icons.svg#arrow-left"></use></svg></a>
+        <div class="heading">
+            <h1 class="title">Customer List</h1>
+            <p class="subtitle">&nbsp;</p>
         </div>
-        <!-- <div class="bottom-navigation">
-            <div class="navigation-item">
-                <img class="home" src="home0.svg" />
-                <div class="label3">Home</div>
-            </div>
-            <div class="navigation-item">
-                <img class="clipboard" src="clipboard0.svg" />
-                <div class="label3">Jobs</div>
-            </div>
-            <div class="navigation-item">
-                <img class="boxes" src="boxes0.svg" />
-                <div class="label3">Stock</div>
-            </div>
-            <div class="navigation-item">
-                <img class="menu" src="menu0.svg" />
-                <div class="label4">More</div>
-            </div>
-        </div> -->
-    </div>
+        <a class="button add-customer" href="customer-form.html"><svg class="icon" aria-hidden="true"><use href="../icons/icons.svg#plus"></use></svg>Add<span class="visually-hidden"> customer</span></a>
+        <svg class="icon bell" aria-hidden="true"><use href="../icons/icons.svg#bell"></use></svg>
+    </header>
+
+    <main class="content">
+        <input class="search" type="search" placeholder="Search name, contact or location" aria-label="Search name, contact or location">
+        <div class="customer-results card-list"></div>
+    </main>
 
     <script src="../vendor/supabase-js-2.121.0.js"></script>
     <script src="../supabase.js"></script>
     <script src="../auth.js"></script>
+    <script src="../ui.js"></script>
     <script src="customers.js"></script>
     <script src="../pwa.js"></script>
 </body>

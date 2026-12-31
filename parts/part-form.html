@@ -4,63 +4,74 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="manifest" href="../manifest.json">
     <meta name="theme-color" content="#102b37">
-    <title>Part Form</title>
-    <link rel="stylesheet" href="part-form.css">
+    <title>Part Form · Horizon</title>
+    <link rel="manifest" href="../manifest.json">
+    <link rel="apple-touch-icon" href="../icons/icon-192.png">
+    <link rel="stylesheet" href="../app.css">
 </head>
 
 <body>
-    <div class="part-form">
+
+    <header class="header">
+        <a class="back-button" href="parts.html" aria-label="Back"><svg class="icon" aria-hidden="true"><use href="../icons/icons.svg#arrow-left"></use></svg></a>
+        <div class="heading">
+            <h1 class="title">New Part</h1>
+        </div>
+    </header>
+
+    <main class="content form-page">
         <div class="card">
-            <div class="name">
-                <div class="text">Part Name: </div>
+            <label class="field">
+                <span class="field-label">Part Name</span>
                 <input class="name-input" placeholder="Enter Part Name">
-            </div>
-            <div class="type">
-                <div class="text">Type: </div>
+            </label>
+            <label class="field">
+                <span class="field-label">Type</span>
                 <input class="type-input" placeholder="Enter Part Type">
-            </div>
-            <div class="enviro">
-                <div class="text">Enviro: </div>
+            </label>
+            <label class="field">
+                <span class="field-label">Enviro</span>
                 <input class="enviro-input" placeholder="Enter Enviro Code">
-            </div>
-            <div class="shumbala">
-                <div class="text">Shumbala: </div>
+            </label>
+            <label class="field">
+                <span class="field-label">Shumbala</span>
                 <input class="shumbala-input" placeholder="Enter Shumbala Code">
-            </div>
-            <div class="local">
-                <div class="text">Local: </div>
+            </label>
+            <label class="field">
+                <span class="field-label">Local</span>
                 <input class="local-input" placeholder="Enter Local Code">
-            </div>
-            <div class="man">
-                <div class="text">Manufacturer Part Number: </div>
-                <input class="man-input" placeholder="Enter Man Part Number">
-            </div>
-            <div class="filrec">
-                <div class="text">Filrec: </div>
+            </label>
+            <label class="field">
+                <span class="field-label">Manufacturer Part Number</span>
+                <input class="man-input" placeholder="Enter Manufacturer Part Number">
+            </label>
+            <label class="field">
+                <span class="field-label">Filrec</span>
                 <input class="filrec-input" placeholder="Enter Filrec Code">
-            </div>
-            <div class="description">
-                <div class="text">Description: </div>
+            </label>
+            <label class="field">
+                <span class="field-label">Description</span>
                 <input class="description-input" placeholder="Enter Description">
-            </div>
-            <div class="notes">
-                <div class="text">Notes: </div>
-                <input class="notes-input" placeholder="Enter Notes">
-            </div>
+            </label>
+            <label class="field">
+                <span class="field-label">Notes</span>
+                <textarea class="notes-input" placeholder="Enter Notes"></textarea>
+            </label>
         </div>
 
-        <div class="footer">
-            <button class="save">Save</button>
-            <button class="cancel">Cancel</button>
+        <div class="form-actions">
+            <button type="button" class="button button-primary save">Save</button>
+            <button type="button" class="button cancel">Cancel</button>
         </div>
+    </main>
 
-        <script src="../vendor/supabase-js-2.121.0.js"></script>
-        <script src="../supabase.js"></script>
-        <script src="../auth.js"></script>
-        <script src="part-form.js"></script>
-        <script src="../pwa.js"></script>
+    <script src="../vendor/supabase-js-2.121.0.js"></script>
+    <script src="../supabase.js"></script>
+    <script src="../auth.js"></script>
+    <script src="../ui.js"></script>
+    <script src="part-form.js"></script>
+    <script src="../pwa.js"></script>
 </body>
 
 </html>

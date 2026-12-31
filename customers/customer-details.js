@@ -6,8 +6,10 @@ const customerName = document.querySelector(".name");
 const customerContact = document.querySelector(".contact");
 const phoneNumber = document.querySelector(".phone-number");
 const customerLocation = document.querySelector(".location");
+const machineResults = document.querySelector(".machine-results");
 
 async function loadCustomer() {
+
     const { data: customer, error } = await db
         .from("customers")
         .select("*")
@@ -16,40 +18,27 @@ async function loadCustomer() {
 
     if (error) {
         console.error("Error loading customer:", error);
-        customerName.textContent = "Customer not found";
+        customerName.textContent = "Couldn't load this customer";
         return;
     }
 
     initialsValue.textContent =
-        customer.contact_person
-            ? customer.contact_person.charAt(0).toUpperCase()
-            : "";
+        (customer.contact_person || customer.name).charAt(0).toUpperCase();
 
-    customerName.textContent =
-        customer.name;
+    customerName.textContent = customer.name;
+    customerContact.textContent = customer.contact_person || "No contact person";
+    phoneNumber.textContent = customer.phone_number || "No phone number";
+    customerLocation.textContent = customer.location || "No location";
 
-    customerContact.textContent =
-        customer.contact_person || "";
-
-    phoneNumber.textContent =
-        customer.phone_number || "";
-
-    customerLocation.textContent =
-        customer.location || "";
+    // Tapping the number calls it
+    if (customer.phone_number) {
+        phoneNumber.href = "tel:" + customer.phone_number.replace(/[^\d+]/g, "");
+    }
 }
 
-loadCustomer();
-
-const backButton = document.querySelector("#backButton");
-
-backButton.addEventListener("click", function () {
-    window.location.href = "customers.html";
-});
-
-const machineResults = document.querySelector(".machine-results");
-
 async function loadMachines() {
-    const { data: customerMachines, error } = await db
+
+    const { data: machines, error } = await db
         .from("machines")
         .select("*")
         .eq("customer_id", customerId)
@@ -57,52 +46,42 @@ async function loadMachines() {
 
     if (error) {
         console.error("Error loading machines:", error);
+        showMessage(machineResults, "Couldn't load the machines. Check your connection and try again.");
         return;
     }
 
-    customerMachines.forEach(machine => {
-        const machineCard = document.createElement("div");
-        machineCard.className = "machine-card";
-        machineCard.dataset.machineId = machine.id;
+    if (machines.length === 0) {
+        showMessage(machineResults, "No machines for this customer.");
+        return;
+    }
 
-        const machineName = document.createElement("div");
-        machineName.className = "machine-name";
-        machineName.textContent = machine.name;
+    machineResults.replaceChildren(...machines.map(machine => {
 
-        const serialNumber = document.createElement("div");
-        serialNumber.className = "machine-serial";
-        serialNumber.textContent = `Serial: ${machine.serial_number || "No serial number"}`;
+        const card = makeElement("a", "card");
+        card.href = `../machines/machine-details.html?id=${machine.id}`;
 
-        machineCard.appendChild(machineName);
-        machineCard.appendChild(serialNumber);
+        const heading = makeElement("div", "card-heading");
+        heading.append(
+            makeElement("div", "card-title", machine.name),
+            makeElement("div", "card-subtitle", `Serial: ${machine.serial_number || "No serial number"}`)
+        );
+        card.append(heading);
 
-        machineResults.appendChild(machineCard);
-
-        machineCard.addEventListener("click", function () {
-            const machineId = Number(machineCard.dataset.machineId);
-
-            window.location.href =
-                `../machines/machine-details.html?id=${machineId}`;
-        });
-    });
+        return card;
+    }));
 }
 
+showMessage(machineResults, "Loading…");
+loadCustomer();
 loadMachines();
 
-const editButton = document.querySelector("#editButton");
-
-editButton.addEventListener("click", function () {
+document.querySelector("#editButton").addEventListener("click", function () {
     window.location.href = `customer-form.html?id=${customerId}`;
 });
 
-const deleteBtn = document.querySelector("#deleteButton");
+document.querySelector("#deleteButton").addEventListener("click", async function () {
 
-deleteBtn.addEventListener("click", async function () {
-    const confirmed = confirm(
-        "Are you sure you want to delete this customer ?"
-    );
-
-    if (!confirmed) {
+    if (!confirm("Are you sure you want to delete this customer?")) {
         return;
     }
 
@@ -117,5 +96,5 @@ deleteBtn.addEventListener("click", async function () {
         return;
     }
 
-    window.location.href = "../customers/customers.html";
+    window.location.href = "customers.html";
 });

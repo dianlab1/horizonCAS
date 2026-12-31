@@ -4,129 +4,91 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="manifest" href="../manifest.json">
     <meta name="theme-color" content="#102b37">
-    <title>MainPage</title>
+    <title>Home · Horizon</title>
+    <link rel="manifest" href="../manifest.json">
+    <link rel="apple-touch-icon" href="../icons/icon-192.png">
+    <link rel="stylesheet" href="../app.css">
     <link rel="stylesheet" href="main.css">
 </head>
 
 <body>
 
-    <div class="main-page">
-        <div class="content">
-            <div class="header">
-                <div class="heading">
-                    <div class="title">Good morning, Mia</div>
-                    <div class="subtitle">Saturday, 19 September</div>
-                </div>
-                <img class="bell" src="../icons/bell.png" />
-                <button type="button" class="sign-out">Sign out</button>
-            </div>
-            <div class="dashboard">
-                <div class="shift-summary">
-                    <div class="summary">
-                        <div class="label">Today’s workload</div>
-                        <div class="value">7 jobs scheduled</div>
-                    </div>
-                    <div class="status">
-                        <div class="label2">2 urgent</div>
-                    </div>
-                </div>
-                <div class="section-heading">
-                    <div class="title2">Workspace</div>
-                    <div class="site">North workshop</div>
-                </div>
-                <div class="modules">
-                    <div class="module">
-                        <div class="module-header">
-                            <div class="icon">
-                                <img class="clipboard-pen" src="../icons/clipboard.png" />
-                            </div>
-                            <img class="arrow-up-right" src="../icons/arrow_up_right.png" />
-                        </div>
-                        <div class="title3">Create / Manage Jobs</div>
-                        <div class="context">12 active job cards</div>
-                    </div>
-                    <div class="module2">
-                        <div class="module-header">
-                            <div class="icon2">
-                                <img class="briefcase" src="../icons/briefcase.png" />
-                            </div>
-                            <img class="arrow-up-right2" src="../icons/arrow_up_right.png" />
-                        </div>
-                        <div class="title3">Available Jobs</div>
-                        <div class="context">5 ready to assign</div>
-                    </div>
-                    <div class="module3">
-                        <div class="module-header">
-                            <div class="icon3">
-                                <img class="users" src="../icons/users.png" />
-                            </div>
-                            <img class="arrow-up-right3" src="../icons/arrow_up_right.png" />
-                        </div>
-                        <div class="title3">Customer List</div>
-                        <div class="context">84 customer records</div>
-                    </div>
-                    <div class="module4">
-                        <div class="module-header">
-                            <div class="icon4">
-                                <img class="anvil" src="../icons/anvil.png" />
-                            </div>
-                            <img class="arrow-up-right4" src="../icons/arrow_up_right.png" />
-                        </div>
-                        <div class="title3">Machine List</div>
-                        <div class="frame-2"></div>
-                        <div class="context">126 tracked assets</div>
-                    </div>
-                    <div class="module5">
-                        <div class="module-header">
-                            <div class="icon5">
-                                <img class="boxes" src="../icons/boxes.png" />
-                            </div>
-                            <img class="arrow-up-right5" src="../icons/arrow_up_right.png" />
-                        </div>
-                        <div class="title3">Parts List</div>
-                        <div class="context">18 low-stock items</div>
-                    </div>
-                    <div class="module6">
-                        <div class="module-header">
-                            <div class="icon">
-                                <img class="motorbike" src="../icons/motorbike.png" />
-                            </div>
-                            <img class="arrow-up-right6" src="../icons/arrow_up_right.png" />
-                        </div>
-                        <div class="title3">VSD&#039;s</div>
-                        <div class="context">34 drives in register</div>
-                    </div>
-                    <div class="frame-4"></div>
-                </div>
-                <div class="frame-3"></div>
-                <div class="frame-1"></div>
-            </div>
+    <header class="header">
+        <div class="heading">
+            <h1 class="title">Hello</h1>
+            <p class="subtitle today">&nbsp;</p>
         </div>
-        <!-- <div class="bottom-navigation">
-            <div class="navigation-item">
-                <img class="home" src="home0.svg" />
-                <div class="label3">Home</div>
+        <svg class="icon bell" aria-hidden="true"><use href="../icons/icons.svg#bell"></use></svg>
+        <button type="button" class="button sign-out">Sign out</button>
+    </header>
+
+    <main class="content">
+        <section class="workload">
+            <div>
+                <p class="workload-label">Today’s workload</p>
+                <p class="workload-value">&nbsp;</p>
             </div>
-            <div class="navigation-item">
-                <img class="clipboard" src="clipboard0.svg" />
-                <div class="label4">Jobs</div>
-            </div>
-            <div class="navigation-item">
-                <img class="boxes2" src="boxes1.svg" />
-                <div class="label4">Stock</div>
-            </div>
-            <div class="navigation-item">
-                <img class="menu" src="menu0.svg" />
-                <div class="label4">More</div>
-            </div>
-        </div> -->
-    </div>
+            <span class="badge badge-amber running-count" hidden></span>
+        </section>
+
+        <h2 class="section-title">Workspace</h2>
+        <nav class="tiles" aria-label="Workspace">
+            <a class="tile" href="../manageJobs/manageJobs.html">
+                <span class="tile-top">
+                    <span class="tile-icon tile-blue"><svg class="icon" aria-hidden="true"><use href="../icons/icons.svg#clipboard-pen"></use></svg></span>
+                    <svg class="icon tile-arrow" aria-hidden="true"><use href="../icons/icons.svg#arrow-up-right"></use></svg>
+                </span>
+                <span class="tile-title">Create / Manage Jobs</span>
+                <span class="tile-count jobs-count">&nbsp;</span>
+            </a>
+            <a class="tile" href="../availableJobs/availableJobs.html">
+                <span class="tile-top">
+                    <span class="tile-icon tile-amber"><svg class="icon" aria-hidden="true"><use href="../icons/icons.svg#briefcase"></use></svg></span>
+                    <svg class="icon tile-arrow" aria-hidden="true"><use href="../icons/icons.svg#arrow-up-right"></use></svg>
+                </span>
+                <span class="tile-title">Available Jobs</span>
+                <span class="tile-count available-count">&nbsp;</span>
+            </a>
+            <a class="tile" href="../customers/customers.html">
+                <span class="tile-top">
+                    <span class="tile-icon tile-grey"><svg class="icon" aria-hidden="true"><use href="../icons/icons.svg#users"></use></svg></span>
+                    <svg class="icon tile-arrow" aria-hidden="true"><use href="../icons/icons.svg#arrow-up-right"></use></svg>
+                </span>
+                <span class="tile-title">Customer List</span>
+                <span class="tile-count customers-count">&nbsp;</span>
+            </a>
+            <a class="tile" href="../machines/machines.html">
+                <span class="tile-top">
+                    <span class="tile-icon tile-green"><svg class="icon" aria-hidden="true"><use href="../icons/icons.svg#anvil"></use></svg></span>
+                    <svg class="icon tile-arrow" aria-hidden="true"><use href="../icons/icons.svg#arrow-up-right"></use></svg>
+                </span>
+                <span class="tile-title">Machine List</span>
+                <span class="tile-count machines-count">&nbsp;</span>
+            </a>
+            <a class="tile" href="../parts/parts.html">
+                <span class="tile-top">
+                    <span class="tile-icon tile-red"><svg class="icon" aria-hidden="true"><use href="../icons/icons.svg#boxes"></use></svg></span>
+                    <svg class="icon tile-arrow" aria-hidden="true"><use href="../icons/icons.svg#arrow-up-right"></use></svg>
+                </span>
+                <span class="tile-title">Parts List</span>
+                <span class="tile-count parts-count">&nbsp;</span>
+            </a>
+            <a class="tile" href="../vsd/vsd.html">
+                <span class="tile-top">
+                    <span class="tile-icon tile-blue"><svg class="icon" aria-hidden="true"><use href="../icons/icons.svg#motorbike"></use></svg></span>
+                    <svg class="icon tile-arrow" aria-hidden="true"><use href="../icons/icons.svg#arrow-up-right"></use></svg>
+                </span>
+                <span class="tile-title">VSD's</span>
+                <span class="tile-count">Example drives</span>
+            </a>
+        </nav>
+    </main>
 
     <script src="../vendor/supabase-js-2.121.0.js"></script>
     <script src="../supabase.js"></script>
     <script src="../auth.js"></script>
+    <script src="../ui.js"></script>
     <script src="main.js"></script>
     <script src="../pwa.js"></script>
 </body>

@@ -1,4 +1,4 @@
-const CACHE_NAME = "horizon-app-v0.18";
+const CACHE_NAME = "horizon-app-v0.19";
 
 /*
     Every path is relative to this file, so a page in a folder needs its
@@ -11,6 +11,9 @@ const APP_SHELL = [
     "./pwa.js",
     "./supabase.js",
     "./auth.js",
+    "./app.css",
+    "./ui.js",
+    "./jobs.js",
     "./vendor/supabase-js-2.121.0.js",
 
     // Login
@@ -24,35 +27,26 @@ const APP_SHELL = [
 
     // Customers
     "./customers/customers.html",
-    "./customers/customers.css",
     "./customers/customers.js",
     "./customers/customer-details.html",
-    "./customers/customer-details.css",
     "./customers/customer-details.js",
     "./customers/customer-form.html",
-    "./customers/customer-form.css",
     "./customers/customer-form.js",
 
     // Machines
     "./machines/machines.html",
-    "./machines/machines.css",
     "./machines/machines.js",
     "./machines/machine-details.html",
-    "./machines/machine-details.css",
     "./machines/machine-details.js",
     "./machines/machine-form.html",
-    "./machines/machine-form.css",
     "./machines/machine-form.js",
 
     // Parts
     "./parts/parts.html",
-    "./parts/parts.css",
     "./parts/parts.js",
     "./parts/parts-details.html",
-    "./parts/parts-details.css",
     "./parts/parts-details.js",
     "./parts/part-form.html",
-    "./parts/part-form.css",
     "./parts/part-form.js",
 
     // Available Jobs
@@ -62,35 +56,17 @@ const APP_SHELL = [
 
     // Manage Jobs
     "./manageJobs/manageJobs.html",
-    "./manageJobs/manageJobs.css",
     "./manageJobs/manageJobs.js",
     "./manageJobs/manageJobs-form.html",
-    "./manageJobs/manageJobs-form.css",
     "./manageJobs/manageJobs-form.js",
-    "./manageJobs/manageJobs-details.html",
-    "./manageJobs/manageJobs-details.css",
-    "./manageJobs/manageJobs-details.js",
 
     // VSD
     "./vsd/vsd.html",
-    "./vsd/vsd.css",
 
     // Icons
     "./icons/icon-192.png",
     "./icons/icon-512.png",
-    "./icons/anvil.png",
-    "./icons/arrow_up_right.png",
-    "./icons/bell.png",
-    "./icons/boxes.png",
-    "./icons/briefcase.png",
-    "./icons/chevron_right.png",
-    "./icons/clipboard.png",
-    "./icons/left-arrow.png",
-    "./icons/location_icon.png",
-    "./icons/motorbike.png",
-    "./icons/phone_icon.png",
-    "./icons/users.png",
-    "./icons/wrench.png"
+    "./icons/icons.svg"
 ];
 
 
@@ -246,9 +222,16 @@ self.addEventListener("fetch", event => {
     const fromCache = caches.open(CACHE_NAME)
         .then(cache => cache.match(cacheKey));
 
-    // Pages: network first. Without an answer in 4 seconds, the saved copy.
+    /*
+        Pages, and the scripts and styles they use: network first. Without an
+        answer in 4 seconds, the saved copy. They must come from the same
+        version, because an old script can't work with a changed page.
+    */
 
-    if (request.mode === "navigate") {
+    const isScriptOrStyle =
+        /\.(js|css)$/.test(url.pathname) && !url.pathname.includes("/vendor/");
+
+    if (request.mode === "navigate" || isScriptOrStyle) {
 
         const slowNetwork = new Promise(resolve => {
             setTimeout(() => resolve(fromCache), 4000);
@@ -265,7 +248,7 @@ self.addEventListener("fetch", event => {
         return;
     }
 
-    // Other files: saved copy first, refreshed in the background
+    // Icons and the Supabase library: saved copy first, refreshed in the background
 
     event.respondWith(
 

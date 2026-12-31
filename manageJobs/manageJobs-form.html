@@ -4,36 +4,38 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="manifest" href="../manifest.json">
     <meta name="theme-color" content="#102b37">
-    <title>ManageJobs</title>
-    <link rel="stylesheet" href="manageJobs-form.css">
+    <title>Job Form · Horizon</title>
+    <link rel="manifest" href="../manifest.json">
+    <link rel="apple-touch-icon" href="../icons/icon-192.png">
+    <link rel="stylesheet" href="../app.css">
 </head>
 
 <body>
 
-    <div class="job-form">
+    <header class="header">
+        <a class="back-button" href="manageJobs.html" aria-label="Back"><svg class="icon" aria-hidden="true"><use href="../icons/icons.svg#arrow-left"></use></svg></a>
+        <div class="heading">
+            <h1 class="title">New Job</h1>
+        </div>
+    </header>
 
+    <main class="content form-page">
         <div class="card">
-            <div class="name">
-                <div class="text">Job Name:</div>
-                <input class="name-input" type="text" placeholder="Enter Job Name">
-            </div>
-            <div class="customer">
-                <div class="text">Customer:</div>
-                <select class="customer-input">
-                    <option value="">Select Customer</option>
-                </select>
-            </div>
-            <div class="machine">
-                <div class="text">Machine:</div>
-                <select class="machine-input" disabled>
-                    <option value="">Select Customer First</option>
-                </select>
-            </div>
-            <div class="service">
-                <div class="text">Type of Service:</div>
-
+            <label class="field">
+                <span class="field-label">Job Name</span>
+                <input class="name-input" placeholder="Enter Job Name">
+            </label>
+            <label class="field">
+                <span class="field-label">Customer</span>
+                <select class="customer-input"></select>
+            </label>
+            <label class="field">
+                <span class="field-label">Machine</span>
+                <select class="machine-input" disabled></select>
+            </label>
+            <label class="field">
+                <span class="field-label">Type of Service</span>
                 <select class="service-input">
                     <option value="">Select Service Type</option>
                     <option value="Major">Major</option>
@@ -43,58 +45,37 @@
                     <option value="Repair">Repair</option>
                     <option value="Breakdown">Breakdown</option>
                 </select>
+            </label>
+            <fieldset class="field technicians">
+                <legend class="field-label">Allocate Technician(s)</legend>
+            </fieldset>
+            <div class="field-row">
+                <label class="field">
+                    <span class="field-label">Date</span>
+                    <input class="date-input" type="date">
+                </label>
+                <label class="field">
+                    <span class="field-label">Time</span>
+                    <input class="time-input" type="time">
+                </label>
             </div>
-            <div class="technicians">
-                <div class="text">Allocate Technician(s):</div>
-
-                <div class="technician-option">
-                    <input type="checkbox" value="1">
-                    <label>Andre</label>
-                </div>
-                <div class="technician-option">
-                    <input type="checkbox" value="2">
-                    <label>Callie</label>
-                </div>
-                <div class="technician-option">
-                    <input type="checkbox" value="3">
-                    <label>Dian</label>
-                </div>
-                <div class="technician-option">
-                    <input type="checkbox" value="4">
-                    <label>Jaco</label>
-                </div>
-                <div class="technician-option">
-                    <input type="checkbox" value="5">
-                    <label>Wiseman</label>
-                </div>
-            </div>
-            <div class="date">
-                <div class="text">Date:</div>
-                <input class="date-input" type="date">
-            </div>
-
-            <div class="time">
-                <div class="text">Time:</div>
-                <input class="time-input" type="time">
-            </div>
-            <div class="notes">
-                <div class="text">Job Notes:</div>
-
+            <label class="field">
+                <span class="field-label">Job Notes</span>
                 <textarea class="notes-input" placeholder="Enter job-specific notes"></textarea>
-            </div>
+            </label>
         </div>
 
-        <div class="footer">
-            <button class="save">Save</button>
-            <button class="cancel">Cancel</button>
+        <div class="form-actions">
+            <button type="button" class="button button-primary save">Save</button>
+            <button type="button" class="button cancel">Cancel</button>
         </div>
-
-    </div>
-
+    </main>
 
     <script src="../vendor/supabase-js-2.121.0.js"></script>
     <script src="../supabase.js"></script>
     <script src="../auth.js"></script>
+    <script src="../ui.js"></script>
+    <script src="../jobs.js"></script>
     <script src="manageJobs-form.js"></script>
     <script src="../pwa.js"></script>
 </body>

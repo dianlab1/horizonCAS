@@ -4,57 +4,53 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="manifest" href="../manifest.json">
     <meta name="theme-color" content="#102b37">
-    <title>availableJobs</title>
+    <title>Available Jobs · Horizon</title>
+    <link rel="manifest" href="../manifest.json">
+    <link rel="apple-touch-icon" href="../icons/icon-192.png">
+    <link rel="stylesheet" href="../app.css">
     <link rel="stylesheet" href="availableJobs.css">
 </head>
 
 <body>
 
-    <div class="available-jobs">
-        <div class="content">
-            <div class="header">
-                <img class="arrow-left" src="../icons/left-arrow.png" />
-                <div class="heading">
-                    <div class="title">Available Jobs</div>
-                    <div class="subtitle">5 open jobs near your site</div>
-                </div>
-                <img class="bell" src="bell0.svg" />
-            </div>
-            <div class="open-jobs">
-
-                <input class="search" type="text" placeholder="Search available jobs...">
-
-                <div class="job-results"></div>
-
-            </div>
-            <!-- The Modal Element -->
-            <dialog id="details-modal">
-                <div class="modal-header">
-                    <button type="button" id="closeModalBtn" class="close-btn">&times;</button>
-                </div>
-                <div class="modal-body">
-                    <div class="job-details"></div>
-                    <div class="modal-controls">
-                        <div class="timer-panel">
-                            <div class="timer-label">Time on job</div>
-                            <div id="job-timer">00:00:00</div>
-                        </div>
-                        <div class="action-buttons">
-                            <button type="button" class="startJobBtn">Start Job</button>
-                            <button type="button" class="stopJobBtn">Stop Job</button>
-                        </div>
-                    </div>
-                </div>
-            </dialog>
+    <header class="header">
+        <a class="back-button" href="../main/main.html" aria-label="Back"><svg class="icon" aria-hidden="true"><use href="../icons/icons.svg#arrow-left"></use></svg></a>
+        <div class="heading">
+            <h1 class="title">Available Jobs</h1>
+            <p class="subtitle">&nbsp;</p>
         </div>
-    </div>
+        <svg class="icon bell" aria-hidden="true"><use href="../icons/icons.svg#bell"></use></svg>
+    </header>
 
+    <main class="content">
+        <input class="search" type="search" placeholder="Search available jobs" aria-label="Search available jobs">
+        <div class="job-results card-list"></div>
+    </main>
+
+    <dialog class="modal" id="details-modal" aria-labelledby="job-modal-title">
+        <div class="modal-header">
+            <h2 class="modal-title" id="job-modal-title"></h2>
+            <button type="button" id="closeModalBtn" class="icon-button" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="../icons/icons.svg#x"></use></svg></button>
+        </div>
+        <div class="modal-body">
+            <div class="job-details"></div>
+            <div class="timer-panel">
+                <div class="timer-label">Time on job</div>
+                <div id="job-timer">00:00:00</div>
+            </div>
+            <div class="action-buttons">
+                <button type="button" class="button button-primary startJobBtn">Start Job</button>
+                <button type="button" class="button button-danger stopJobBtn">Stop Job</button>
+            </div>
+        </div>
+    </dialog>
 
     <script src="../vendor/supabase-js-2.121.0.js"></script>
     <script src="../supabase.js"></script>
     <script src="../auth.js"></script>
+    <script src="../ui.js"></script>
+    <script src="../jobs.js"></script>
     <script src="availableJobs.js"></script>
     <script src="../pwa.js"></script>
 </body>
