@@ -3,7 +3,12 @@ const currentWorker = localStorage.getItem("currentWorker");
 if (currentWorker) {
     const greeting = document.querySelector(".title");
     greeting.textContent = "Good Morning, " + currentWorker;
-} else window.location.href = "./login/index.html";
+} else goToLogin();
+
+document.querySelector(".sign-out").addEventListener("click", async function () {
+    await db.auth.signOut({ scope: "local" });
+    goToLogin();
+});
 
 const manageJobsWindow = document.querySelector(".module");
 manageJobsWindow.addEventListener("click", function () {

@@ -1,4 +1,4 @@
-const CACHE_NAME = "horizon-app-v0.17";
+const CACHE_NAME = "horizon-app-v0.18";
 
 /*
     Every path is relative to this file, so a page in a folder needs its
@@ -10,7 +10,7 @@ const APP_SHELL = [
     "./manifest.json",
     "./pwa.js",
     "./supabase.js",
-    "./data.js",
+    "./auth.js",
     "./vendor/supabase-js-2.121.0.js",
 
     // Login
