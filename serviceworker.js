@@ -1,4 +1,4 @@
-const CACHE_NAME = "horizon-app-v0.19";
+const CACHE_NAME = "horizon-app-v0.20";
 
 /*
     Every path is relative to this file, so a page in a folder needs its

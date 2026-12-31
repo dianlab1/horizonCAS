@@ -483,6 +483,22 @@ button {
     resize: vertical;
 }
 
+/* An iPhone draws date and time boxes at its own width, wider than the page,
+   unless its built-in look is switched off */
+.field input[type="date"],
+.field input[type="time"] {
+    display: block;
+    max-width: 100%;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+/* The iPhone also centres the value; line it up with the other boxes */
+.field input::-webkit-date-and-time-value {
+    margin: 0;
+    text-align: left;
+}
+
 .field select:disabled {
     background: #f1f4f5;
     color: var(--text-soft);
@@ -490,7 +506,7 @@ button {
 
 .field-row {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
     gap: 18px 12px;
 }
 
